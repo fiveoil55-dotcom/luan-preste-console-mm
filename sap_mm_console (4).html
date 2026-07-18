@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Console MM Jr.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --shell:#354a5f;
+    --shell-dark:#26333f;
+    --brand:#0a6ed1;
+    --brand-dark:#085caf;
+    --brand-light:#e6f1fc;
+    --bg:#f5f6f7;
+    --card:#ffffff;
+    --ink:#1d2d3e;
+    --muted:#6a6d70;
+    --line:#e5e8eb;
+    --pos:#257a3e;
+    --pos-bg:#eaf6ee;
+    --neg:#b00;
+    --neg-bg:#fdeeee;
+    --warn:#a5580d;
+    --warn-bg:#fef3e6;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Inter', -apple-system, sans-serif;
+    --radius: 8px;
+    --shadow: 0 1px 2px rgba(29,45,62,.06), 0 4px 12px rgba(29,45,62,.05);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);}
+  #app{min-height:100vh;display:flex;flex-direction:column;}
+
+  /* SHELL BAR — Fiori Launchpad style */
+  .shell{
+    background:linear-gradient(180deg,var(--shell) 0%, var(--shell-dark) 100%);
+    color:#fff;
+    padding:8px 16px;
+    display:flex;align-items:center;gap:12px;
+    flex-wrap:wrap;
+  }
+  .shell-menu-icon{
+    font-size:18px;opacity:.85;cursor:default;width:20px;text-align:center;
+  }
+  .shell-logo{
+    font-family:var(--sans);font-weight:800;font-size:12.5px;
+    background:var(--brand);color:#fff;width:28px;height:28px;border-radius:6px;
+    display:flex;align-items:center;justify-content:center;letter-spacing:0;flex-shrink:0;
+  }
+  .shell-title{font-weight:600;font-size:14.5px;white-space:nowrap;}
+  .shell-spacer{flex:1;}
+  .shell-icons{display:flex;align-items:center;gap:4px;}
+  .shell-icon-btn{
+    width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:15px;color:#e4e9ee;position:relative;cursor:default;
+  }
+  .shell-icon-btn .badge{
+    position:absolute;top:2px;right:2px;background:#e9730c;color:#fff;font-size:8.5px;font-weight:700;
+    width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:var(--sans);
+  }
+  .shell-avatar{
+    width:30px;height:30px;border-radius:50%;background:#8fa3b3;color:#1d2d3e;font-weight:700;font-size:11.5px;
+    display:flex;align-items:center;justify-content:center;font-family:var(--sans);flex-shrink:0;
+  }
+  .shell-stats{display:flex;gap:8px;font-family:var(--sans);font-size:12px;}
+  .stat-chip{background:rgba(255,255,255,.12);padding:5px 12px;border-radius:14px;font-weight:500;}
+  .stat-chip b{color:#fff;font-weight:700;}
+
+  /* app bar / breadcrumb */
+  .appbar{
+    background:#fff;border-bottom:1px solid var(--line);padding:9px 18px;
+    font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;
+    font-weight:500;
+  }
+  .appbar b{color:var(--ink);font-weight:600;}
+  .appbar .crumb-sep{color:#c2c8cd;}
+
+  /* command field */
+  .cmdbar{
+    background:#fff;border-bottom:1px solid var(--line);
+    padding:10px 18px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .cmd-label{font-family:var(--sans);font-weight:600;font-size:11.5px;color:var(--muted);letter-spacing:.3px;white-space:nowrap;}
+  .cmd-field{
+    display:flex;align-items:center;background:#fff;border-radius:6px;overflow:hidden;
+    width:min(340px,60vw);border:1px solid #c7ccd1;
+  }
+  .cmd-field:focus-within{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-light);}
+  .cmd-field-icon{padding:0 0 0 10px;color:var(--muted);font-size:13px;}
+  .cmd-field input{
+    border:none;outline:none;padding:8px 10px;font-family:var(--mono);font-size:14px;
+    width:100%;text-transform:uppercase;letter-spacing:.5px;color:var(--ink);background:transparent;
+  }
+  .cmd-go{
+    background:var(--brand);color:#fff;border:none;padding:0 16px;height:34px;cursor:pointer;
+    font-family:var(--sans);font-weight:600;font-size:13.5px;border-radius:6px;
+  }
+  .cmd-go:hover{background:var(--brand-dark);}
+  .cmd-hint-btn{
+    background:#fff;border:1px solid #c7ccd1;color:var(--ink);
+    padding:8px 12px;border-radius:6px;font-size:13px;cursor:pointer;font-family:var(--sans);font-weight:500;
+  }
+  .cmd-hint-btn:hover{background:#f0f4f8;border-color:var(--brand);}
+
+  /* TOP TABS */
+  .toptabs{
+    display:flex;gap:2px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);
+    overflow-x:auto;
+  }
+  .toptab{
+    font-family:var(--sans);font-weight:600;font-size:13.5px;padding:11px 16px;
+    background:none;border:none;cursor:pointer;color:var(--muted);white-space:nowrap;
+    border-bottom:3px solid transparent;
+  }
+  .toptab:hover{color:var(--ink);}
+  .toptab.active{color:var(--brand-dark);border-bottom-color:var(--brand);}
+
+  /* REFERENCE VIEW */
+  .ref-wrap{padding:18px;max-width:1200px;margin:0 auto;width:100%;}
+  .ref-intro{margin-bottom:16px;}
+  .ref-intro h2{margin:0 0 4px;font-size:19px;}
+  .ref-intro p{margin:0;color:var(--muted);font-size:13.5px;}
+  .ref-search{
+    margin:14px 0 18px;display:flex;gap:8px;
+  }
+  .ref-search input{
+    flex:1;font-family:var(--sans);font-size:14px;padding:10px 14px;
+    border:1px solid #c7ccd1;border-radius:8px;outline:none;
+  }
+  .ref-search input:focus{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-light);}
+  .ref-cat-pills{
+    display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;
+  }
+  .ref-pill{
+    font-family:var(--sans);font-size:12.5px;font-weight:600;padding:6px 13px;border-radius:16px;
+    border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;
+  }
+  .ref-pill:hover{border-color:var(--brand);color:var(--brand-dark);}
+  .ref-pill.active{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .ref-count{color:var(--muted);font-size:12.5px;margin-bottom:10px;}
+  .ref-groups{display:flex;flex-direction:column;gap:18px;}
+  .ref-group h3{
+    font-size:13px;font-weight:700;color:var(--ink);
+    margin:0 0 8px;padding-bottom:6px;border-bottom:2px solid var(--line);
+  }
+  .ref-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;
+  }
+  .ref-item{
+    display:flex;gap:10px;align-items:baseline;background:var(--card);border:1px solid var(--line);
+    border-radius:8px;padding:9px 12px;box-shadow:var(--shadow);
+  }
+  .ref-item code{
+    font-family:var(--mono);font-weight:700;font-size:12.5px;color:var(--brand-dark);
+    background:var(--brand-light);padding:2px 6px;border-radius:4px;white-space:nowrap;flex-shrink:0;
+  }
+  .ref-item span{font-size:12.5px;color:var(--ink);}
+  .ref-empty{color:var(--muted);font-size:13.5px;padding:20px 0;text-align:center;}
+
+  /* ---------- KNOWLEDGE BASE (chamados resolvidos) ---------- */
+  .kb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;}
+  .kb-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;}
+  .kb-card-head{padding:12px 14px 10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start;}
+  .kb-id{font-family:var(--mono);font-size:10.5px;font-weight:700;background:var(--shell-dark);color:#fff;padding:3px 7px;border-radius:5px;flex-shrink:0;white-space:nowrap;}
+  .kb-title{font-weight:700;font-size:13.5px;line-height:1.35;}
+  .kb-cat{font-family:var(--mono);font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--brand-dark);margin-top:3px;}
+  .kb-body{padding:12px 14px;font-size:12.5px;display:flex;flex-direction:column;gap:9px;}
+  .kb-lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:3px;display:block;}
+  .kb-lbl.sol{color:var(--pos);}
+  .kb-field p{margin:0;color:var(--ink);line-height:1.45;}
+  .kb-tcodes{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;}
+  .kb-tcode{font-family:var(--mono);font-size:11px;font-weight:600;background:var(--brand-light);color:var(--brand-dark);border:1px solid #cfe3f7;padding:2px 7px;border-radius:5px;}
+  .kb-spro{font-family:var(--mono);font-size:11px;color:var(--muted);background:#f5f7f9;padding:7px 9px;border-radius:6px;line-height:1.45;}
+
+  /* ---------- QA end-to-end scenarios ---------- */
+  .qa-item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden;}
+  .qa-head{padding:15px 17px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;}
+  .qa-num{font-family:var(--sans);font-weight:800;font-size:18px;color:var(--brand);width:32px;flex-shrink:0;}
+  .qa-head h3{margin:0;font-size:15px;font-weight:700;}
+  .qa-obj{color:var(--muted);font-size:12.5px;margin-top:3px;}
+  .qa-prog{margin-left:auto;text-align:right;font-family:var(--mono);font-size:11px;color:var(--muted);flex-shrink:0;}
+  .qa-bar{width:110px;height:6px;background:var(--line);border-radius:4px;margin-top:5px;overflow:hidden;}
+  .qa-bar i{display:block;height:100%;background:var(--pos);width:0%;transition:width .3s;}
+  .qa-body{display:none;border-top:1px solid var(--line);padding:6px 17px 16px;}
+  .qa-item.open .qa-body{display:block;}
+  .qa-pre{font-size:12.5px;color:var(--muted);margin:12px 0;}
+  .qa-pre b{color:var(--ink);}
+  table.qa-steps{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px;}
+  table.qa-steps th{text-align:left;font-family:var(--mono);font-size:9.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:7px 8px;font-weight:600;}
+  table.qa-steps td{border-bottom:1px solid #eef1f3;padding:8px;vertical-align:top;}
+  table.qa-steps tr:last-child td{border-bottom:none;}
+  .qa-stepn{font-family:var(--mono);color:var(--muted);width:24px;}
+  .qa-mv{font-family:var(--mono);font-size:11px;background:var(--warn-bg);color:var(--warn);border:1px solid #f0d9ba;padding:1px 6px;border-radius:4px;}
+  .qa-exec{margin-top:14px;background:#f5f7f9;border-radius:8px;padding:12px 13px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;}
+  .qa-exec label{font-family:var(--mono);font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px;}
+  .qa-exec select,.qa-exec input{font-family:var(--sans);font-size:12.5px;padding:7px 9px;border:1px solid #c7ccd1;border-radius:6px;background:#fff;color:var(--ink);}
+  .qa-fld{flex:1;min-width:120px;}
+  .qa-fld.grow{flex:2;min-width:160px;}
+  .qa-stat{font-family:var(--mono);font-size:10px;padding:3px 9px;border-radius:14px;}
+  .qa-st-pend{background:var(--warn-bg);color:var(--warn);}
+  .qa-st-run{background:#eaf1fb;color:#2c5fb0;}
+  .qa-st-ok{background:var(--pos-bg);color:var(--pos);}
+  .qa-st-fail{background:var(--neg-bg);color:var(--neg);}
+
+  /* ---------- generic data table (movimentos) ---------- */
+  .data-table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .data-table th{background:var(--shell-dark);color:#fff;text-align:left;padding:10px 13px;font-family:var(--mono);font-size:10px;letter-spacing:.5px;text-transform:uppercase;font-weight:600;}
+  .data-table td{padding:9px 13px;border-bottom:1px solid #eef1f3;font-size:13px;vertical-align:top;}
+  .data-table tr:last-child td{border-bottom:none;}
+  .data-table tr:hover td{background:#f7f9fb;}
+  .mv-key{font-family:var(--mono);font-weight:700;color:var(--brand-dark);}
+
+  /* ---------- meus casos builder ---------- */
+  .builder{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:18px;}
+  .builder-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px;}
+  .builder-fld{flex:1;min-width:160px;}
+  .builder-fld.grow{flex:2;}
+  .builder label{font-family:var(--mono);font-size:9.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:5px;}
+  .builder input,.builder textarea,.builder select{width:100%;font-family:var(--sans);font-size:13px;padding:9px 11px;border:1px solid #c7ccd1;border-radius:6px;background:#fff;color:var(--ink);}
+  .builder textarea{resize:vertical;min-height:60px;font-family:var(--sans);}
+  .builder input:focus,.builder textarea:focus,.builder select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-light);}
+  .case-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px;}
+  .case-top{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+  .case-top h4{margin:0;font-size:14.5px;font-weight:700;flex:1;}
+  .case-meta{font-family:var(--mono);font-size:11px;color:var(--muted);}
+  .case-del{cursor:pointer;color:var(--neg);background:none;border:none;font-size:12px;font-family:var(--mono);}
+  .save-flash{position:fixed;bottom:22px;right:22px;background:var(--shell-dark);color:#fff;padding:11px 18px;border-radius:8px;font-size:13px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:99;}
+  .save-flash.show{opacity:1;transform:none;}
+
+  /* MAIN LAYOUT */
+  .layout{
+    flex:1;display:grid;grid-template-columns:280px 1fr;gap:16px;
+    padding:18px;max-width:1200px;margin:0 auto;width:100%;
+  }
+  @media(max-width:860px){.layout{grid-template-columns:1fr;}}
+
+  /* SIDEBAR */
+  .sidebar{display:flex;flex-direction:column;gap:12px;}
+  .side-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .side-head{
+    padding:11px 14px;font-size:12px;font-weight:700;color:var(--ink);
+    letter-spacing:.2px;border-bottom:1px solid var(--line);
+    background:#fff;
+  }
+  .grp{border-bottom:1px solid var(--line);}
+  .grp:last-child{border-bottom:none;}
+  .grp-btn{
+    width:100%;background:none;border:none;text-align:left;padding:10px 14px;
+    font-family:var(--sans);font-weight:600;font-size:13px;color:var(--ink);cursor:pointer;
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .grp-btn:hover{background:#f5f8fa;}
+  .grp-arrow{font-size:10px;color:var(--brand);transition:transform .15s;}
+  .grp.open .grp-arrow{transform:rotate(90deg);}
+  .grp-list{max-height:0;overflow:hidden;transition:max-height .18s ease;}
+  .grp.open .grp-list{max-height:600px;}
+  .tcode-row{
+    display:flex;gap:8px;padding:6px 14px 6px 22px;font-size:12px;align-items:baseline;
+    border-top:1px solid #eef1f3;
+  }
+  .tcode-row code{
+    font-family:var(--mono);background:var(--brand-light);color:var(--brand-dark);
+    padding:1px 5px;border-radius:4px;font-weight:600;white-space:nowrap;
+  }
+  .tcode-row span{color:var(--muted);}
+
+  .progress-card{padding:14px;}
+  .progress-title{font-size:12px;font-weight:600;color:var(--ink);margin-bottom:10px;}
+  .dots{display:flex;gap:6px;flex-wrap:wrap;}
+  .dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+       font-family:var(--sans);font-size:10.5px;font-weight:700;border:1.5px solid var(--line);color:var(--muted);}
+  .dot.done{background:var(--pos);border-color:var(--pos);color:#fff;}
+  .dot.current{background:var(--brand);border-color:var(--brand);color:#fff;}
+
+  /* MAIN COLUMN */
+  .main{display:flex;flex-direction:column;gap:14px;}
+
+  .ticket-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .ticket-head{
+    display:flex;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);
+    background:#fff;align-items:flex-start;
+  }
+  .avatar{
+    width:38px;height:38px;border-radius:50%;background:var(--brand);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13.5px;flex-shrink:0;
+  }
+  .ticket-meta-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .ticket-who b{font-size:14px;}
+  .ticket-who div{font-size:12px;color:var(--muted);}
+  .prio{
+    font-family:var(--sans);font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;
+    white-space:nowrap;height:fit-content;display:flex;align-items:center;gap:5px;
+  }
+  .prio::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}
+  .prio-Alta{background:var(--neg-bg);color:var(--neg);}
+  .prio-Media{background:var(--warn-bg);color:var(--warn);}
+  .prio-Baixa{background:var(--pos-bg);color:var(--pos);}
+  .tipo-tag{
+    font-family:var(--sans);font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px;
+    white-space:nowrap;background:#f0e9fb;color:#6b3fa0;
+  }
+  .ticket-msg{
+    padding:16px 18px;font-size:14px;line-height:1.55;
+  }
+  .ticket-title{font-weight:700;font-size:15.5px;margin:0 0 10px;}
+  .bubble{
+    background:#f3f5f7;border-radius:10px;border-top-left-radius:2px;padding:11px 14px;color:var(--ink);
+  }
+
+  .step-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);}
+  .step-label{font-family:var(--sans);font-size:11px;color:var(--brand-dark);font-weight:700;letter-spacing:.4px;margin-bottom:8px;text-transform:uppercase;}
+  .step-instr{font-size:14.5px;line-height:1.6;margin-bottom:14px;}
+  .step-instr b{background:#fff3d6;padding:0 3px;border-radius:2px;}
+
+  .console-input{
+    display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px;
+  }
+  .console-input input{
+    flex:1;min-width:180px;font-family:var(--mono);font-size:15px;padding:9px 12px;
+    border:2px solid var(--line);border-radius:4px;text-transform:uppercase;letter-spacing:1px;
+    outline:none;
+  }
+  .console-input input:focus{border-color:var(--brand);}
+  .console-input input.shake{animation:shake .3s;border-color:var(--neg);}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);}
+    75%{transform:translateX(5px);}
+  }
+  .btn{
+    font-family:var(--sans);font-weight:600;font-size:13.5px;border:none;border-radius:6px;
+    padding:9px 18px;cursor:pointer;
+  }
+  .btn-primary{background:var(--brand);color:#fff;}
+  .btn-primary:hover{background:var(--brand-dark);}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid #c7ccd1;}
+  .btn-ghost:hover{background:#f0f4f8;}
+
+  .statusbar{
+    font-family:var(--sans);font-weight:500;font-size:13px;padding:10px 13px;border-radius:6px;margin-bottom:12px;
+    display:flex;gap:9px;align-items:center;border-left:3px solid;
+  }
+  .statusbar.ok{background:var(--pos-bg);color:var(--pos);border-left-color:var(--pos);}
+  .statusbar.err{background:var(--neg-bg);color:var(--neg);border-left-color:var(--neg);}
+  .statusbar.hint{background:var(--warn-bg);color:var(--warn);border-left-color:var(--warn);}
+
+  .mock-screen{
+    border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:6px;
+  }
+  .mock-head{background:#fafbfc;font-family:var(--mono);font-size:11px;padding:8px 12px;color:var(--muted);
+    border-bottom:1px solid var(--line);font-weight:600;}
+  .mock-row{display:flex;font-size:13px;border-top:1px solid #f0f2f4;}
+  .mock-row:first-child{border-top:none;}
+  .mock-row div:first-child{
+    width:44%;padding:8px 12px;color:var(--muted);background:#fbfcfc;font-weight:500;
+  }
+  .mock-row div:last-child{
+    padding:8px 12px;font-family:var(--mono);color:var(--ink);
+  }
+
+  .explain{
+    margin-top:14px;padding:13px 15px;background:var(--brand-light);border-left:3px solid var(--brand);
+    border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.55;
+  }
+  .explain b{color:var(--brand-dark);}
+
+  .actions-row{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;}
+
+  .resolution{
+    padding:16px 18px;background:var(--pos-bg);border-top:1px solid #cdead7;
+  }
+  .resolution b{color:var(--pos);}
+
+  .summary{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:36px;text-align:center;box-shadow:var(--shadow);
+  }
+  .summary h2{margin-top:0;}
+  .summary .big{font-family:var(--sans);font-size:44px;color:var(--brand);font-weight:800;margin:8px 0;}
+
+  footer.hint-note{font-size:11.5px;color:var(--muted);text-align:center;padding:16px;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------- REFERENCE DATA: transações ---------- */
+const TCODES = [
+  {grupo:"Cadastros mestres", itens:[
+    {code:"MM01", desc:"Criar material"},
+    {code:"MM02", desc:"Alterar material"},
+    {code:"MM03", desc:"Exibir material"},
+    {code:"MM06", desc:"Sinalizar material para eliminação"},
+    {code:"MM60", desc:"Lista de materiais (relatório)"},
+    {code:"XK01", desc:"Criar fornecedor (visão central)"},
+    {code:"XK02", desc:"Alterar fornecedor"},
+    {code:"XK03", desc:"Exibir fornecedor"},
+    {code:"XK04", desc:"Exibir alterações do fornecedor"},
+    {code:"XK05", desc:"Bloquear fornecedor"},
+    {code:"XK06", desc:"Sinalizar fornecedor p/ eliminação"},
+    {code:"MK01", desc:"Criar fornecedor (visão compras)"},
+    {code:"MK02", desc:"Alterar fornecedor (visão compras)"},
+    {code:"MK03", desc:"Exibir fornecedor (visão compras)"},
+    {code:"MKVZ", desc:"Lista de fornecedores"},
+  ]},
+  {grupo:"Requisição e pedido de compra", itens:[
+    {code:"ME51N", desc:"Criar requisição de compra"},
+    {code:"ME52N", desc:"Alterar requisição de compra"},
+    {code:"ME53N", desc:"Exibir requisição de compra"},
+    {code:"ME54N", desc:"Liberar requisição de compra"},
+    {code:"ME55", desc:"Liberação coletiva de requisições"},
+    {code:"ME56", desc:"Atribuir fonte de fornecimento"},
+    {code:"ME57", desc:"Atribuir e processar requisições"},
+    {code:"ME58", desc:"Converter requisições em pedidos"},
+    {code:"ME59N", desc:"Conversão automática em pedido"},
+    {code:"ME21N", desc:"Criar pedido de compra"},
+    {code:"ME22N", desc:"Alterar pedido de compra"},
+    {code:"ME23N", desc:"Exibir pedido de compra"},
+    {code:"ME25", desc:"Criar pedido com fonte desconhecida"},
+    {code:"ME28", desc:"Liberação coletiva de pedidos"},
+    {code:"ME29N", desc:"Liberação individual de pedido"},
+    {code:"ME9F", desc:"Reenviar mensagens de pedido"},
+  ]},
+  {grupo:"Cotação e condições", itens:[
+    {code:"ME41", desc:"Criar cotação (RFQ)"},
+    {code:"ME42", desc:"Alterar cotação"},
+    {code:"ME43", desc:"Exibir cotação"},
+    {code:"ME47", desc:"Criar cotação c/ referência"},
+    {code:"ME49", desc:"Comparação de preços de cotações"},
+    {code:"ME01", desc:"Manter lista de fontes"},
+    {code:"ME03", desc:"Exibir lista de fontes"},
+    {code:"ME04", desc:"Alterações na lista de fontes"},
+    {code:"ME05", desc:"Gerar lista de fontes automaticamente"},
+    {code:"ME11", desc:"Criar registro de info. de compra"},
+    {code:"ME12", desc:"Alterar registro de informação"},
+    {code:"ME13", desc:"Exibir registro de informação"},
+    {code:"ME14", desc:"Alterações no registro de informação"},
+    {code:"ME15", desc:"Sinalizar registro p/ eliminação"},
+  ]},
+  {grupo:"Contratos e programações", itens:[
+    {code:"ME31K", desc:"Criar contrato (outline agreement)"},
+    {code:"ME32K", desc:"Alterar contrato"},
+    {code:"ME33K", desc:"Exibir contrato"},
+    {code:"ME35K", desc:"Liberar contrato"},
+    {code:"ME31L", desc:"Criar programação de fornecimento"},
+    {code:"ME32L", desc:"Alterar programação de fornecimento"},
+    {code:"ME33L", desc:"Exibir programação de fornecimento"},
+    {code:"ME38", desc:"Manter itens de entrega da programação"},
+  ]},
+  {grupo:"Entrada de mercadoria / movimentos", itens:[
+    {code:"MIGO", desc:"Entrada de mercadoria / movimento"},
+    {code:"MB1A", desc:"Saída de mercadoria"},
+    {code:"MB1B", desc:"Transferência entre depósitos"},
+    {code:"MB1C", desc:"Outras entradas de mercadoria"},
+    {code:"MB01", desc:"Entrada de mercadoria c/ pedido"},
+    {code:"MB02", desc:"Alterar documento de material"},
+    {code:"MB03", desc:"Exibir documento de material"},
+    {code:"MB04", desc:"Exibir cancelamento de doc. material"},
+    {code:"MB05", desc:"Estatística de movimentos de material"},
+    {code:"MB1S", desc:"Registrar devolução ao fornecedor"},
+    {code:"MB90", desc:"Processar mensagens de saída de material"},
+    {code:"MBST", desc:"Estornar documento de material"},
+  ]},
+  {grupo:"Consulta de estoque", itens:[
+    {code:"MMBE", desc:"Visão geral de estoque"},
+    {code:"MB52", desc:"Lista de estoque disponível"},
+    {code:"MB53", desc:"Estoque disponível por depósito"},
+    {code:"MB5B", desc:"Estoque em data/período determinado"},
+    {code:"MB5L", desc:"Lista de estoque valorizado"},
+    {code:"MB5M", desc:"Lista de materiais c/ prazo de validade"},
+    {code:"MB5T", desc:"Estoque em trânsito"},
+    {code:"MB51", desc:"Lista de documentos de material"},
+    {code:"MC.9", desc:"Análise de estoque atual (LIS)"},
+  ]},
+  {grupo:"Inventário físico", itens:[
+    {code:"MI01", desc:"Criar documento de inventário"},
+    {code:"MI02", desc:"Alterar documento de inventário"},
+    {code:"MI03", desc:"Exibir documento de inventário"},
+    {code:"MI04", desc:"Registrar contagem de inventário"},
+    {code:"MI05", desc:"Alterar contagem"},
+    {code:"MI06", desc:"Exibir contagem"},
+    {code:"MI07", desc:"Contabilizar diferenças"},
+    {code:"MI08", desc:"Criar lista de diferenças p/ contab."},
+    {code:"MI09", desc:"Registrar contagem sem referência"},
+    {code:"MI10", desc:"Criar lista de recontagem"},
+    {code:"MI11", desc:"Recontagem física"},
+    {code:"MI20", desc:"Exibir lista de diferenças"},
+    {code:"MI21", desc:"Imprimir documento de inventário"},
+  ]},
+  {grupo:"Verificação de fatura", itens:[
+    {code:"MIRO", desc:"Verificação de fatura (entrada)"},
+    {code:"MIR4", desc:"Exibir documento de fatura"},
+    {code:"MIR5", desc:"Lista de documentos de fatura"},
+    {code:"MIR6", desc:"Monitor de verificação de faturas"},
+    {code:"MIR7", desc:"Pré-registro de fatura"},
+    {code:"MRBR", desc:"Liberar faturas bloqueadas"},
+    {code:"MRRL", desc:"Liquidação de fatura por ERS"},
+    {code:"MR11", desc:"Liquidação de diferenças (GR/IR)"},
+    {code:"MR8M", desc:"Estornar documento de fatura"},
+  ]},
+  {grupo:"Planejamento de necessidades (MRP)", itens:[
+    {code:"MD01", desc:"Planejamento total de necessidades"},
+    {code:"MD02", desc:"Planejamento individual (multinível)"},
+    {code:"MD03", desc:"Planejamento individual (single-item)"},
+    {code:"MD04", desc:"Lista de necessidades (estoque/necess.)"},
+    {code:"MD05", desc:"Exibir lista MRP"},
+    {code:"MD06", desc:"Modificar lista de necessidades"},
+    {code:"MD07", desc:"Modificar lista MRP"},
+    {code:"MD09", desc:"Análise de evidências (pegging)"},
+    {code:"MDBT", desc:"MRP em lote"},
+  ]},
+  {grupo:"Relatórios e análises", itens:[
+    {code:"ME2M", desc:"Pedidos por material"},
+    {code:"ME2L", desc:"Pedidos por fornecedor"},
+    {code:"ME2N", desc:"Pedidos por número de documento"},
+    {code:"ME2C", desc:"Pedidos por grupo de mercadorias"},
+    {code:"ME2O", desc:"Monitor de fornecimento (consignação)"},
+    {code:"ME80FN", desc:"Análise geral de pedidos"},
+    {code:"MC.1", desc:"Análise de compras (LIS)"},
+  ]},
+  {grupo:"Configuração e determinação de contas", itens:[
+    {code:"OBYC", desc:"Determinação automática de contas (WRX, BSV, FRL, PRD…)"},
+    {code:"OMS2", desc:"Atributos dos tipos de material"},
+    {code:"MMAM", desc:"Alterar tipo de material"},
+    {code:"OMR6", desc:"Limites de tolerância de fatura"},
+    {code:"FS00", desc:"Manter conta contábil (razão)"},
+    {code:"OB52", desc:"Abrir/fechar período contábil (FI)"},
+    {code:"MMRV", desc:"Exibir período contábil de MM"},
+    {code:"MMPV", desc:"Abrir novo período contábil de MM"},
+    {code:"OB08", desc:"Manter taxas de câmbio"},
+    {code:"FBN1", desc:"Intervalos de numeração de documento (FI)"},
+    {code:"OMBT", desc:"Intervalos de numeração (tipo de evento de estoque)"},
+    {code:"OLME", desc:"Customizing geral de compras"},
+    {code:"OMJJ", desc:"Configurar tipos de movimento"},
+    {code:"OMET", desc:"Autorização do comprador (controle de funções)"},
+    {code:"OY01", desc:"Definir moeda forte do país"},
+    {code:"OBBG", desc:"Atribuir país ao esquema de cálculo de imposto"},
+  ]},
+  {grupo:"Pricing, impostos e condições", itens:[
+    {code:"M/08", desc:"Esquema de cálculo (pricing procedure)"},
+    {code:"M/06", desc:"Tipos de condição de preço"},
+    {code:"OVKK", desc:"Determinação de esquema de documento"},
+    {code:"FTXP", desc:"Manter código de imposto"},
+    {code:"OBYZ", desc:"Esquemas de cálculo de imposto"},
+  ]},
+  {grupo:"Lote e classificação", itens:[
+    {code:"MSC1N", desc:"Criar lote (batch)"},
+    {code:"MSC2N", desc:"Alterar lote (batch)"},
+    {code:"CL30N", desc:"Classificação de objetos"},
+    {code:"CT04", desc:"Manter características"},
+  ]},
+  {grupo:"Autorizações e segurança", itens:[
+    {code:"SU3", desc:"Dados próprios do usuário (perfil, spool)"},
+    {code:"SU53", desc:"Analisar falha de autorização"},
+    {code:"PFCG", desc:"Manter roles de autorização"},
+    {code:"SU01", desc:"Manter cadastro de usuário"},
+    {code:"SM12", desc:"Exibir bloqueios (locks) de registro"},
+  ]},
+  {grupo:"Integração, workflow e técnico", itens:[
+    {code:"SWE2", desc:"Linkage de eventos de workflow"},
+    {code:"SWEL", desc:"Log de eventos de workflow"},
+    {code:"SMOD", desc:"Exibir enhancements (SAP Enhancements)"},
+    {code:"CMOD", desc:"Gerenciar projetos de enhancement"},
+    {code:"SE16", desc:"Exibir conteúdo de tabela"},
+    {code:"ST22", desc:"Analisar dump ABAP"},
+    {code:"SM13", desc:"Monitor de atualização (updates)"},
+    {code:"QA32", desc:"Processar lote de inspeção (QM)"},
+  ]},
+  {grupo:"Transferência entre centros (STO)", itens:[
+    {code:"VL10B", desc:"Criar remessa de saída a partir do STO"},
+    {code:"VL02N", desc:"Lançar saída de mercadoria (PGI) da remessa"},
+  ]},
+  {grupo:"Consignação e subcontratação", itens:[
+    {code:"MRKO", desc:"Acerto/liquidação de estoque em consignação"},
+  ]},
+];
+
+/* ---------- SCENARIOS ---------- */
+const SCENARIOS = [
+{
+  titulo:"Requisição aprovada, pedido não sai do papel",
+  requester:{nome:"Ana Paula Souza", cargo:"Produção", iniciais:"AP", prioridade:"Alta"},
+  mensagem:"Bom dia! A requisição de compra da matéria-prima do lote 4521 já foi aprovada pelo meu gestor há dois dias e o pedido ainda não chegou pro fornecedor. A linha para amanhã de manhã. Consegue verificar?",
+  steps:[
+    {titulo:"Confirmar a requisição aprovada",
+     instrucao:"Antes de criar o pedido, confira os dados da requisição de compra informada por Ana Paula. Use a transação de <b>exibição</b> de requisição de compra.",
+     tcode:"ME53N", dica:"Transação de 3 letras + 2 números + N, começa com ME5, e é só para EXIBIR (não altera nada).",
+     campos:[{l:"Requisição",v:"10004521"},{l:"Status de liberação",v:"Liberada"},{l:"Material",v:"MP-2200-AZ"},{l:"Quantidade",v:"800 KG"},{l:"Data necessária",v:"Amanhã"}],
+     explicacao:"Toda compra formal no MM nasce de uma <b>requisição de compra (PR)</b>. Antes de gerar o pedido, o consultor confirma que ela está liberada — senão o pedido de compra nem pode referenciar essa PR."},
+    {titulo:"Criar o pedido de compra",
+     instrucao:"Requisição confirmada e liberada. Agora crie o <b>pedido de compra</b> referenciando essa requisição, para o fornecedor habitual do material.",
+     tcode:"ME21N", dica:"É a transação de CRIAÇÃO de pedido de compra — mesma família da anterior, mas com '21' no meio.",
+     campos:[{l:"Pedido de compra",v:"4500019873"},{l:"Fornecedor",v:"100234 - Aço Vale Ltda"},{l:"Referência",v:"PR 10004521"},{l:"Status",v:"Salvo, aguardando envio"}],
+     explicacao:"O <b>ME21N</b> converte a PR em um pedido de compra (PO) formal, vinculando fornecedor, condições comerciais e prazo de entrega — é o documento que efetivamente vai para o fornecedor."},
+    {titulo:"Confirmar e avisar o solicitante",
+     instrucao:"Pedido criado. Abra-o em modo de exibição para confirmar o número e a data de entrega antes de responder à Ana Paula.",
+     tcode:"ME23N", dica:"Mesma raiz do passo 2, mas para EXIBIR (23) em vez de criar (21).",
+     campos:[{l:"Pedido de compra",v:"4500019873"},{l:"Data de entrega",v:"Hoje, 17h"},{l:"Confirmação do fornecedor",v:"Pendente"}],
+     explicacao:"Consultores Jr. sempre validam o próprio trabalho antes de responder ao usuário — evita reabrir o chamado por um número de pedido errado."}
+  ],
+  resolucao:"Prontinho, Ana! Criei o pedido 4500019873 vinculado à sua requisição, com entrega prevista para hoje às 17h. Vou acompanhar a confirmação do fornecedor."
+},
+{
+  titulo:"Mercadoria chegou, mas não aparece no estoque",
+  requester:{nome:"Carlos Bittencourt", cargo:"Almoxarifado", iniciais:"CB", prioridade:"Alta"},
+  mensagem:"O caminhão do fornecedor chegou agora com os parafusos do pedido 4500019801, conferi tudo certinho, mas o sistema não mostra o estoque disponível pra separação. Pode ver o que houve?",
+  steps:[
+    {titulo:"Verificar o pedido de compra em aberto",
+     instrucao:"Antes de lançar qualquer entrada, confira se o pedido informado existe e ainda tem quantidade em aberto para receber.",
+     tcode:"ME23N", dica:"Transação de EXIBIÇÃO de pedido de compra.",
+     campos:[{l:"Pedido de compra",v:"4500019801"},{l:"Item",v:"10 - Parafuso M8x40"},{l:"Qtd. pedida",v:"5.000 UN"},{l:"Qtd. recebida",v:"0 UN"}],
+     explicacao:"O consultor sempre confere o pedido antes de lançar a entrada: se a quantidade recebida já estiver zerada como esperado, o problema está mesmo na etapa de lançamento — não em dados cadastrais incorretos."},
+    {titulo:"Lançar a entrada de mercadoria",
+     instrucao:"Pedido confirmado, mercadoria fisicamente conferida. Registre a <b>entrada de mercadoria</b> referenciando o pedido de compra.",
+     tcode:"MIGO", dica:"É A transação de movimentação de estoque mais usada no dia a dia do MM — 4 letras, sem número.",
+     campos:[{l:"Documento de material",v:"5000123456"},{l:"Tipo de movimento",v:"101 - Entrada s/ pedido"},{l:"Quantidade lançada",v:"5.000 UN"},{l:"Depósito",v:"1000 - Almoxarifado Central"}],
+     explicacao:"O <b>MIGO</b> é o canivete suíço de movimentos de estoque: entrada de mercadoria, devolução, transferência, etc. Aqui usamos o movimento 101, que dá entrada com referência a um pedido de compra e atualiza o estoque na mesma hora."},
+    {titulo:"Confirmar saldo disponível",
+     instrucao:"Confirme para o Carlos que o estoque já está disponível para separação.",
+     tcode:"MMBE", dica:"Transação de visão geral de estoque por depósito — 4 letras, começa com MM.",
+     campos:[{l:"Material",v:"Parafuso M8x40"},{l:"Depósito 1000",v:"5.000 UN livre"}],
+     explicacao:"O <b>MMBE</b> mostra o saldo consolidado por depósito/lote. É a transação padrão para confirmar rapidamente se um lançamento realmente refletiu no estoque disponível."}
+  ],
+  resolucao:"Carlos, já lancei a entrada dos parafusos (doc. 5000123456). O MMBE já mostra 5.000 UN livres no Almoxarifado Central, pode liberar a separação."
+},
+{
+  titulo:"Fatura do fornecedor travada, pagamento não sai",
+  requester:{nome:"Renata Lima", cargo:"Contas a Pagar", iniciais:"RL", prioridade:"Media"},
+  mensagem:"Recebi um aviso de que a fatura 5105998877 do fornecedor Metalúrgica Sul está bloqueada e o pagamento não foi programado. O fornecedor já está cobrando. Consegue verificar o motivo?",
+  steps:[
+    {titulo:"Exibir a fatura bloqueada",
+     instrucao:"Abra o documento de fatura para identificar o motivo do bloqueio.",
+     tcode:"MIR4", dica:"Transação para EXIBIR um documento de fatura já lançado — 4 caracteres, começa com MIR.",
+     campos:[{l:"Documento",v:"5105998877"},{l:"Fornecedor",v:"Metalúrgica Sul"},{l:"Motivo do bloqueio",v:"Variação de preço"},{l:"Valor da fatura",v:"R$ 18.420,00"}],
+     explicacao:"O SAP bloqueia faturas automaticamente quando alguma verificação falha — preço, quantidade ou qualidade. O primeiro passo é sempre identificar QUAL verificação falhou antes de liberar qualquer coisa."},
+    {titulo:"Comparar com o pedido de compra",
+     instrucao:"O bloqueio indica variação de preço. Compare o valor da fatura com o preço acordado no pedido de compra original.",
+     tcode:"ME23N", dica:"Volte à transação de EXIBIÇÃO de pedido de compra para comparar o preço unitário.",
+     campos:[{l:"Preço no pedido",v:"R$ 36,50 / UN"},{l:"Preço na fatura",v:"R$ 36,84 / UN"},{l:"Diferença",v:"0,9% — dentro da tolerância"}],
+     explicacao:"Antes de liberar qualquer fatura bloqueada, o consultor confirma se a diferença é um erro real ou apenas uma pequena variação aceitável (dentro da tolerância configurada para o fornecedor)."},
+    {titulo:"Liberar a fatura bloqueada",
+     instrucao:"A diferença está dentro da tolerância aceitável. Libere a fatura para que o pagamento possa ser programado.",
+     tcode:"MRBR", dica:"Transação específica para LIBERAR faturas bloqueadas — não confundir com o MIRO (que cria a fatura).",
+     campos:[{l:"Documento",v:"5105998877"},{l:"Novo status",v:"Liberada para pagamento"}],
+     explicacao:"O <b>MRBR</b> é usado exclusivamente para liberar faturas retidas no bloqueio (MIRO apenas registra a fatura, não a libera). Depois disso, o financeiro consegue programar o pagamento normalmente."}
+  ],
+  resolucao:"Renata, a fatura estava bloqueada por uma variação de preço de 0,9%, dentro da tolerância. Já liberei o documento 5105998877 — o pagamento já pode ser programado."
+},
+{
+  titulo:"Novo material para a linha de produção",
+  requester:{nome:"Diego Fontoura", cargo:"Engenharia", iniciais:"DF", prioridade:"Baixa"},
+  mensagem:"Vamos começar a usar uma nova correia transportadora na linha 3. Preciso que esse item seja cadastrado no sistema para eu conseguir requisitar a compra. Segue a ficha técnica que te mandei por e-mail.",
+  steps:[
+    {titulo:"Verificar se o material já existe",
+     instrucao:"Antes de criar, sempre confirme que esse material ainda não está cadastrado, para evitar duplicidade no mestre de materiais.",
+     tcode:"MM03", dica:"Transação de EXIBIÇÃO de material — útil só para checar se algo já existe.",
+     campos:[{l:"Busca por descrição",v:"'correia transportadora'"},{l:"Resultado",v:"Nenhum material encontrado"}],
+     explicacao:"Cadastro duplicado de material é um dos erros mais comuns cometidos por consultores Jr. — sempre pesquise antes de criar, usando a exibição (MM03)."},
+    {titulo:"Criar o material no sistema",
+     instrucao:"Nenhum material equivalente encontrado. Crie o novo material com os dados da ficha técnica (tipo de material, unidade de medida, grupo de mercadoria).",
+     tcode:"MM01", dica:"Transação de CRIAÇÃO de material — mesma raiz da anterior, mas com '01'.",
+     campos:[{l:"Material",v:"MP-7788-CT"},{l:"Descrição",v:"Correia transportadora 3200mm"},{l:"Tipo de material",v:"ROH - Matéria-prima"},{l:"UM base",v:"UN"}],
+     explicacao:"O <b>MM01</b> cria o registro mestre do material, que contém dados básicos, de compras, contabilidade e estoque — é a base de qualquer transação futura envolvendo esse item."},
+    {titulo:"Vincular preço e fornecedor",
+     instrucao:"Para que o material possa ser comprado com preço definido, crie um registro de informação de compra vinculando o fornecedor indicado por Diego.",
+     tcode:"ME11", dica:"Transação de CRIAÇÃO de registro de informação de compra — relaciona material + fornecedor + preço.",
+     campos:[{l:"Material",v:"MP-7788-CT"},{l:"Fornecedor",v:"100456 - Borrachas Industriais SA"},{l:"Preço",v:"R$ 2.140,00 / UN"}],
+     explicacao:"O <b>ME11</b> conecta material e fornecedor com um preço de referência, permitindo que requisições e pedidos futuros já sugiram o fornecedor e preço corretos automaticamente."}
+  ],
+  resolucao:"Diego, o material já está cadastrado como MP-7788-CT, com preço de referência vinculado ao fornecedor Borrachas Industriais. Já pode abrir a requisição de compra normalmente."
+},
+{
+  titulo:"Cotação não está puxando o fornecedor certo",
+  requester:{nome:"Juliana Prado", cargo:"Compras", iniciais:"JP", prioridade:"Media"},
+  mensagem:"Preciso cotar embalagens plásticas com três fornecedores, mas quando tento gerar a cotação o sistema só sugere dois. Falta o fornecedor Embalpack, que sei que já compramos dele antes. Pode checar?",
+  steps:[
+    {titulo:"Checar a lista de fontes do material",
+     instrucao:"Verifique a lista de fontes de fornecimento cadastrada para esse material — é ela que determina quem entra automaticamente na cotação.",
+     tcode:"ME01", dica:"Transação de manutenção da lista de fontes de fornecimento.",
+     campos:[{l:"Material",v:"EMB-1450-PL"},{l:"Fornecedores na lista",v:"Poliplast, Rex Embalagens"},{l:"Embalpack",v:"Não cadastrado na lista"}],
+     explicacao:"A <b>lista de fontes (ME01)</b> define quais fornecedores são reconhecidos como fontes válidas para um material. Se um fornecedor não está nessa lista, ele não aparece nas sugestões automáticas de cotação."},
+    {titulo:"Criar o registro de informação do fornecedor faltante",
+     instrucao:"A Embalpack já foi fornecedora no passado, mas não tem um registro de informação de compra ativo para esse material. Crie esse vínculo.",
+     tcode:"ME11", dica:"Mesma transação usada para vincular material e fornecedor com preço de referência.",
+     campos:[{l:"Material",v:"EMB-1450-PL"},{l:"Fornecedor",v:"100789 - Embalpack Ltda"},{l:"Registro de info",v:"Criado"}],
+     explicacao:"Um registro de informação de compra (info record) é o que permite que um fornecedor seja reconhecido pelo sistema para aquele material específico — sem ele, mesmo um fornecedor 'antigo' some das sugestões."},
+    {titulo:"Gerar a cotação com os três fornecedores",
+     instrucao:"Com o cadastro corrigido, gere a cotação incluindo os três fornecedores solicitados por Juliana.",
+     tcode:"ME41", dica:"Transação de CRIAÇÃO de cotação (RFQ) — pedido de preços aos fornecedores.",
+     campos:[{l:"Cotação",v:"6000004521"},{l:"Fornecedores convidados",v:"Poliplast, Rex Embalagens, Embalpack"},{l:"Prazo de resposta",v:"5 dias úteis"}],
+     explicacao:"O <b>ME41</b> gera a solicitação formal de cotação (RFQ) aos fornecedores selecionados, permitindo comparar preços e condições antes da decisão de compra."}
+  ],
+  resolucao:"Juliana, o problema era que a Embalpack não tinha registro de informação de compras ativo pra esse material. Já corrigi e gerei a cotação 6000004521 com os três fornecedores."
+},
+{
+  titulo:"Inventário físico com divergência",
+  requester:{nome:"Marcos Vinícius", cargo:"Controladoria", iniciais:"MV", prioridade:"Alta"},
+  mensagem:"Fizemos a contagem cíclica do depósito 1000 essa semana e os números batidos em campo não fecham com o sistema. Preciso que isso seja formalizado e ajustado antes do fechamento do mês, que é amanhã.",
+  steps:[
+    {titulo:"Abrir o documento de inventário",
+     instrucao:"Crie o documento de inventário físico para o depósito informado, formalizando a contagem que já foi feita em campo.",
+     tcode:"MI01", dica:"Transação de CRIAÇÃO de documento de inventário — primeira etapa do processo de contagem física.",
+     campos:[{l:"Depósito",v:"1000 - Almoxarifado Central"},{l:"Documento de inventário",v:"100003321"},{l:"Materiais incluídos",v:"48 itens"}],
+     explicacao:"Todo ajuste de estoque por contagem física precisa ser formalizado em um <b>documento de inventário</b> antes de qualquer lançamento — isso garante rastreabilidade contábil do ajuste."},
+    {titulo:"Registrar a contagem física",
+     instrucao:"Insira no sistema as quantidades que a equipe contou fisicamente no depósito.",
+     tcode:"MI04", dica:"Transação para REGISTRAR a contagem dentro do documento de inventário já aberto.",
+     campos:[{l:"Item 12 - Parafuso M8x40",v:"Sistema: 5.000 / Contado: 4.850"},{l:"Diferença",v:"-150 UN"}],
+     explicacao:"O <b>MI04</b> é onde a contagem real de campo entra no sistema, item a item, permitindo comparar com o saldo teórico antes de qualquer ajuste contábil."},
+    {titulo:"Contabilizar a diferença",
+     instrucao:"Diferença confirmada. Contabilize o ajuste para que o estoque no sistema reflita a contagem física antes do fechamento.",
+     tcode:"MI07", dica:"Transação final do processo de inventário — CONTABILIZA as diferenças encontradas.",
+     campos:[{l:"Documento de inventário",v:"100003321"},{l:"Ajuste lançado",v:"-150 UN, Parafuso M8x40"},{l:"Status",v:"Contabilizado"}],
+     explicacao:"O <b>MI07</b> gera o lançamento contábil de ajuste (perda ou sobra), fechando oficialmente o ciclo de inventário: MI01 → MI04 → MI07."}
+  ],
+  resolucao:"Marcos, o inventário do depósito 1000 já está formalizado e contabilizado (doc. 100003321). A divergência de 150 UN de parafusos M8x40 já foi ajustada a tempo do fechamento."
+},
+{
+  titulo:"Transferência de material entre centros",
+  requester:{nome:"Fábio Nogueira", cargo:"Planejamento (PCP)", iniciais:"FN", prioridade:"Media"},
+  mensagem:"A linha do Centro 2000 (filial Joinville) está parada porque falta rolamento SKF-6205. Vi que sobrou bastante estoque parado no Centro 1000 (matriz). Dá pra transferir 200 unidades pra lá ainda hoje?",
+  steps:[
+    {titulo:"Confirmar estoque no centro de origem",
+     instrucao:"Antes de transferir, confirme que o Centro 1000 realmente tem saldo livre suficiente do rolamento.",
+     tcode:"MMBE", dica:"Mesma transação de visão geral de estoque usada antes — agora filtrando pelo centro 1000.",
+     campos:[{l:"Material",v:"ROL-6205-SKF"},{l:"Centro 1000",v:"640 UN livre"},{l:"Centro 2000",v:"0 UN"}],
+     explicacao:"Antes de qualquer transferência, o consultor confirma no <b>MMBE</b> que o centro de origem tem saldo livre suficiente — evita gerar um lançamento que o sistema vai rejeitar por falta de estoque."},
+    {titulo:"Lançar a transferência entre centros",
+     instrucao:"Estoque confirmado. Lance a transferência de 200 UN do Centro 1000 para o Centro 2000, usando o tipo de movimento de transferência direta entre centros.",
+     tcode:"MIGO", dica:"Mesma transação de movimentos de estoque — aqui com o tipo de movimento 301 (transferência centro a centro).",
+     campos:[{l:"Tipo de movimento",v:"301 - Transf. centro a centro"},{l:"Centro de saída",v:"1000"},{l:"Centro de entrada",v:"2000"},{l:"Quantidade",v:"200 UN"}],
+     explicacao:"O <b>MIGO</b> também é usado para transferências, não só entradas de mercadoria. O tipo de movimento 301 debita o estoque de um centro e credita o outro em um único lançamento, sem passar por um pedido de compra."},
+    {titulo:"Confirmar chegada no centro de destino",
+     instrucao:"Confirme que o estoque já está disponível no Centro 2000 antes de avisar Fábio.",
+     tcode:"MMBE", dica:"Mesma transação do passo 1 — agora conferindo o saldo no centro de destino.",
+     campos:[{l:"Centro 2000",v:"200 UN livre"}],
+     explicacao:"Fechar o ciclo confirmando o saldo no destino evita avisar o usuário antes da hora — vale sempre validar o próprio lançamento antes de responder ao chamado."}
+  ],
+  resolucao:"Fábio, já transferi 200 UN do rolamento SKF-6205 do Centro 1000 pro Centro 2000 (movimento 301). O MMBE já confirma o saldo disponível na filial, pode liberar pra linha."
+},
+{
+  titulo:"Abertura de requisição de compra para manutenção",
+  requester:{nome:"Patrícia Menezes", cargo:"Manutenção", iniciais:"PM", prioridade:"Baixa"},
+  mensagem:"Vou precisar trocar um motor elétrico que queimou, provavelmente semana que vem. Já sei o material certinho, só preciso que abra uma requisição de compra pra mim, imputando no centro de custo da manutenção.",
+  steps:[
+    {titulo:"Confirmar o material cadastrado",
+     instrucao:"Antes de abrir a requisição, confirme que o código do material informado por Patrícia realmente existe no cadastro.",
+     tcode:"MM03", dica:"Transação de EXIBIÇÃO de material — só para conferir, sem alterar nada.",
+     campos:[{l:"Material",v:"MOT-ELE-7050"},{l:"Descrição",v:"Motor elétrico trifásico 7,5cv"},{l:"Situação",v:"Ativo"}],
+     explicacao:"Conferir o material antes de criar qualquer documento evita abrir uma requisição com o código errado — um erro comum entre consultores Jr. no início."},
+    {titulo:"Criar a requisição de compra",
+     instrucao:"Material confirmado. Crie a requisição de compra para 1 unidade, imputando diretamente ao centro de custo da manutenção (sem passar por estoque).",
+     tcode:"ME51N", dica:"Transação de CRIAÇÃO de requisição de compra — mesma raiz usada antes, mas para CRIAR (51) em vez de exibir.",
+     campos:[{l:"Requisição",v:"10004598"},{l:"Material",v:"MOT-ELE-7050"},{l:"Quantidade",v:"1 UN"},{l:"Centro de custo",v:"4200 - Manutenção"},{l:"Data necessária",v:"Próxima segunda-feira"}],
+     explicacao:"A <b>requisição de compra (PR)</b> é o documento interno que formaliza a necessidade. Aqui ela é imputada direto a um <b>centro de custo</b>, típico de itens consumidos internamente (não vão para o estoque)."},
+    {titulo:"Confirmar o número com a solicitante",
+     instrucao:"Requisição criada. Exiba-a para confirmar o número antes de responder à Patrícia.",
+     tcode:"ME53N", dica:"Transação de EXIBIÇÃO de requisição de compra — mesma usada em outros chamados para validar o próprio trabalho.",
+     campos:[{l:"Requisição",v:"10004598"},{l:"Status",v:"Aguardando liberação"},{l:"Centro de custo",v:"4200 - Manutenção"}],
+     explicacao:"Como em qualquer criação de documento, o consultor confirma o resultado antes de repassar a informação — aqui a requisição ainda depende de liberação do gestor antes de seguir para cotação ou pedido."}
+  ],
+  resolucao:"Patrícia, já abri a requisição 10004598 pro motor elétrico, imputada ao centro de custo da manutenção. Assim que for liberada pelo seu gestor, sigo com a cotação."
+},
+{
+  titulo:"Pedido de compra direto para serviço recorrente",
+  requester:{nome:"Roberto Prado", cargo:"Facilities", iniciais:"RP", prioridade:"Media"},
+  mensagem:"Preciso comprar o serviço de manutenção do ar-condicionado do prédio administrativo. É uma compra pequena e recorrente com a Climatiza Sul — aqui já é prática gerar o pedido direto, sem requisição.",
+  steps:[
+    {titulo:"Confirmar o cadastro do fornecedor",
+     instrucao:"Antes de criar um pedido direto (sem requisição), confirme que o fornecedor indicado está ativo no cadastro.",
+     tcode:"XK03", dica:"Transação de EXIBIÇÃO de fornecedor — mesma família usada para consultar dados cadastrais.",
+     campos:[{l:"Fornecedor",v:"100567 - Climatiza Sul"},{l:"Status",v:"Ativo"},{l:"Condição de pagamento",v:"30 dias"}],
+     explicacao:"Mesmo em compras diretas, sem PR de origem, o consultor sempre confirma que o fornecedor está ativo e com as condições comerciais corretas antes de gerar o pedido."},
+    {titulo:"Criar o pedido de compra direto",
+     instrucao:"Fornecedor confirmado. Crie o pedido de compra diretamente para o serviço, sem vincular a nenhuma requisição.",
+     tcode:"ME21N", dica:"Mesma transação de criação de pedido usada antes — aqui sem referenciar nenhuma PR.",
+     campos:[{l:"Pedido de compra",v:"4500019920"},{l:"Fornecedor",v:"100567 - Climatiza Sul"},{l:"Tipo de documento",v:"NB - Pedido normal"},{l:"Referência",v:"Nenhuma (compra direta)"},{l:"Valor total",v:"R$ 640,00"}],
+     explicacao:"O <b>ME21N</b> permite criar o pedido diretamente, sem PR de origem, quando a política da empresa autoriza compra direta para itens ou serviços de baixo valor e recorrentes."},
+    {titulo:"Confirmar o pedido gerado",
+     instrucao:"Exiba o pedido criado para confirmar os dados antes de responder ao Roberto.",
+     tcode:"ME23N", dica:"Transação de EXIBIÇÃO de pedido de compra — mesma usada para validar pedidos em outros chamados.",
+     campos:[{l:"Pedido de compra",v:"4500019920"},{l:"Status",v:"Salvo"},{l:"Confirmação do fornecedor",v:"Pendente"}],
+     explicacao:"Validar o pedido criado antes de responder evita retrabalho — o consultor confirma número, fornecedor e valor batem com o que foi solicitado."}
+  ],
+  resolucao:"Roberto, já criei o pedido 4500019920 direto para a Climatiza Sul, sem necessidade de requisição. Assim que eles confirmarem o prazo, te aviso."
+},
+{
+  titulo:"Entrada de mercadoria lançada com quantidade errada",
+  tipo:"Erro operacional",
+  requester:{nome:"Sandra Kelly", cargo:"Almoxarifado", iniciais:"SK", prioridade:"Alta"},
+  mensagem:"Acabei de perceber que lancei a entrada da bobina de aço errada — deveria ser 500 UN e eu digitei 5.000 UN sem querer. O estoque já está mostrando o valor errado e isso vai bagunçar o inventário. Consegue corrigir antes do fechamento?",
+  steps:[
+    {titulo:"Localizar o documento de material lançado",
+     instrucao:"Antes de corrigir qualquer coisa, localize o documento de material gerado pela entrada equivocada e confirme a quantidade errada.",
+     tcode:"MB03", dica:"Transação de EXIBIÇÃO de documento de material — mesma família usada para consultar lançamentos de estoque.",
+     campos:[{l:"Documento de material",v:"5000123890"},{l:"Material",v:"BOB-AÇO-1200"},{l:"Quantidade lançada",v:"5.000 UN"},{l:"Quantidade correta",v:"500 UN"}],
+     explicacao:"Antes de qualquer estorno, o consultor sempre confirma no <b>MB03</b> os dados exatos do documento errado — número, material e quantidade — para não estornar o lançamento errado por engano."},
+    {titulo:"Estornar o documento de material",
+     instrucao:"Quantidade confirmada. Estorne o documento de material para zerar o efeito da entrada equivocada no estoque.",
+     tcode:"MBST", dica:"Transação específica para ESTORNAR (cancelar) um documento de material já lançado.",
+     campos:[{l:"Documento estornado",v:"5000123890"},{l:"Novo documento de estorno",v:"5000123891"},{l:"Efeito no estoque",v:"-5.000 UN"}],
+     explicacao:"O <b>MBST</b> reverte exatamente o lançamento original, gerando um novo documento de estorno. É a forma correta de corrigir um erro de lançamento — nunca se ajusta o estoque manualmente por fora do sistema."},
+    {titulo:"Relançar a entrada com a quantidade correta",
+     instrucao:"Estoque zerado. Lance novamente a entrada de mercadoria, agora com a quantidade correta de 500 UN.",
+     tcode:"MIGO", dica:"Mesma transação de entrada de mercadoria usada em outros chamados.",
+     campos:[{l:"Documento de material",v:"5000123905"},{l:"Quantidade lançada",v:"500 UN"},{l:"Depósito",v:"1000 - Almoxarifado Central"}],
+     explicacao:"Com o erro revertido, a entrada é lançada novamente com o valor correto — o histórico fica limpo, com o documento errado estornado e o correto registrado em seguida."}
+  ],
+  resolucao:"Sandra, já estornei o lançamento errado (doc. 5000123890) e relancei a entrada com a quantidade correta de 500 UN (doc. 5000123905). O estoque já está certo antes do fechamento."
+},
+{
+  titulo:"Pedido de compra travado, fornecedor nunca recebeu",
+  tipo:"Erro operacional",
+  requester:{nome:"Marina Costa", cargo:"Compras", iniciais:"MC", prioridade:"Media"},
+  mensagem:"Criei um pedido de compra de equipamento de R$ 45 mil semana passada e o fornecedor está dizendo que nunca recebeu o pedido. Já passou tempo suficiente, algo travou no meio do caminho?",
+  steps:[
+    {titulo:"Verificar o status de liberação do pedido",
+     instrucao:"Antes de reenviar qualquer coisa, confira se o pedido está com liberação (aprovação) pendente — pedidos de alto valor costumam exigir aprovação antes de irem ao fornecedor.",
+     tcode:"ME23N", dica:"Transação de EXIBIÇÃO de pedido de compra — verifique o campo de status de liberação.",
+     campos:[{l:"Pedido de compra",v:"4500019955"},{l:"Valor",v:"R$ 45.200,00"},{l:"Status de liberação",v:"Bloqueado — aguardando aprovação"},{l:"Mensagem ao fornecedor",v:"Não enviada"}],
+     explicacao:"Pedidos acima de determinado valor entram automaticamente em uma <b>estratégia de liberação</b>: ficam bloqueados até um gestor aprovar. Enquanto isso, o sistema não dispara a mensagem para o fornecedor — por isso ele nunca recebeu nada."},
+    {titulo:"Liberar o pedido de compra",
+     instrucao:"O gestor responsável já confirmou a aprovação verbalmente. Libere o pedido para que ele siga o fluxo normal.",
+     tcode:"ME29N", dica:"Transação de liberação INDIVIDUAL de pedido — para liberar vários de uma vez existe a ME28.",
+     campos:[{l:"Pedido de compra",v:"4500019955"},{l:"Novo status",v:"Liberado"}],
+     explicacao:"O <b>ME29N</b> aplica a liberação individual de um pedido específico. Assim que liberado, o pedido passa a valer oficialmente e libera a próxima etapa: o envio ao fornecedor."},
+    {titulo:"Reenviar a mensagem do pedido ao fornecedor",
+     instrucao:"Pedido liberado. Reenvie a mensagem/impressão do pedido para que o fornecedor finalmente a receba.",
+     tcode:"ME9F", dica:"Transação específica para REENVIAR mensagens de saída de pedidos de compra.",
+     campos:[{l:"Pedido de compra",v:"4500019955"},{l:"Meio de envio",v:"E-mail"},{l:"Status do envio",v:"Enviado com sucesso"}],
+     explicacao:"O <b>ME9F</b> permite reprocessar e reenviar a mensagem de saída de um pedido — essencial quando ele ficou parado no bloqueio de liberação e a mensagem original nunca chegou a ser disparada."}
+  ],
+  resolucao:"Marina, o pedido 4500019955 estava preso aguardando liberação — a mensagem só dispara depois da aprovação. Já liberei e reenviei por e-mail, o fornecedor deve receber em instantes."
+},
+{
+  titulo:"Material bloqueado por engano impede nova compra",
+  tipo:"Erro operacional",
+  requester:{nome:"Eduardo Ramos", cargo:"Compras", iniciais:"ER", prioridade:"Alta"},
+  mensagem:"Vou abrir uma requisição pro parafuso M10x60 mas o sistema não deixa, aparece uma mensagem de material bloqueado. A gente compra esse item toda semana, não faz sentido estar bloqueado.",
+  steps:[
+    {titulo:"Verificar o status do material",
+     instrucao:"Antes de qualquer alteração, exiba o cadastro do material para identificar exatamente qual bloqueio está ativo.",
+     tcode:"MM03", dica:"Transação de EXIBIÇÃO de material — veja a área de status/bloqueios no cadastro.",
+     campos:[{l:"Material",v:"PRF-M10X60"},{l:"Indicador de bloqueio p/ compras",v:"Ativo (marcado por engano)"},{l:"Última alteração",v:"Ontem, por outro usuário"}],
+     explicacao:"Antes de desbloquear qualquer coisa, o consultor confirma exatamente qual flag está causando o problema — nesse caso, um indicador de bloqueio de compras foi marcado indevidamente no cadastro do material."},
+    {titulo:"Remover o bloqueio do material",
+     instrucao:"Bloqueio confirmado como erro de cadastro. Remova o indicador de bloqueio de compras para esse material.",
+     tcode:"MM02", dica:"Transação de ALTERAÇÃO de material — mesma raiz usada para criar/exibir, mas para editar.",
+     campos:[{l:"Material",v:"PRF-M10X60"},{l:"Indicador de bloqueio p/ compras",v:"Removido"},{l:"Status",v:"Liberado para compras"}],
+     explicacao:"O <b>MM02</b> permite editar campos do cadastro mestre, incluindo indicadores de bloqueio. Remover o flag reabilita o material imediatamente para novas requisições e pedidos."},
+    {titulo:"Confirmar a liberação antes de orientar o comprador",
+     instrucao:"Confirme que o material já está liberado antes de dizer a Eduardo que ele pode seguir com a requisição.",
+     tcode:"MM03", dica:"Mesma transação do passo 1 — agora só para validar que o bloqueio sumiu.",
+     campos:[{l:"Material",v:"PRF-M10X60"},{l:"Indicador de bloqueio p/ compras",v:"Nenhum"}],
+     explicacao:"Validar antes de responder evita reabrir o chamado — o consultor confirma que o cadastro está limpo antes de liberar o usuário para seguir com a ME51N normalmente."}
+  ],
+  resolucao:"Eduardo, era um bloqueio de compras marcado por engano no cadastro do parafuso M10x60. Já removi — pode abrir a requisição normalmente agora."
+},
+{
+  titulo:"Fatura lançada em duplicidade, risco de pagamento dobrado",
+  tipo:"Erro operacional",
+  requester:{nome:"Camila Duarte", cargo:"Contas a Pagar", iniciais:"CD", prioridade:"Alta"},
+  mensagem:"Notei que a fatura do fornecedor Aço Vale aparece duas vezes no sistema, com o mesmo valor e mesmo pedido. Preciso saber se é duplicidade real antes que o pagamento saia dobrado hoje à tarde.",
+  steps:[
+    {titulo:"Listar os documentos de fatura do fornecedor",
+     instrucao:"Confirme se realmente existem dois documentos de fatura para o mesmo pedido e fornecedor.",
+     tcode:"MIR5", dica:"Transação de LISTA de documentos de fatura — permite filtrar por fornecedor e pedido.",
+     campos:[{l:"Fornecedor",v:"Aço Vale Ltda"},{l:"Pedido de compra",v:"4500019873"},{l:"Documentos encontrados",v:"5105991200 e 5105991244"},{l:"Valor",v:"R$ 12.400,00 (idêntico nos dois)"}],
+     explicacao:"O <b>MIR5</b> lista todos os documentos de fatura, permitindo cruzar rapidamente por fornecedor e pedido — é a forma mais rápida de confirmar uma suspeita de duplicidade antes de mexer em qualquer lançamento."},
+    {titulo:"Exibir os dois documentos para comparar",
+     instrucao:"Abra os documentos identificados para confirmar que são realmente idênticos (mesma nota fiscal, mesma data, mesmo valor).",
+     tcode:"MIR4", dica:"Transação de EXIBIÇÃO de um documento de fatura específico.",
+     campos:[{l:"Doc. 5105991200",v:"NF 88231, lançado às 09h14"},{l:"Doc. 5105991244",v:"NF 88231, lançado às 09h47"}],
+     explicacao:"Comparar os dois documentos confirma que é a mesma nota fiscal lançada duas vezes em poucos minutos — um erro clássico de digitação duplicada, e não duas cobranças legítimas."},
+    {titulo:"Estornar o documento duplicado",
+     instrucao:"Duplicidade confirmada. Estorne o documento mais recente antes que ele siga para pagamento.",
+     tcode:"MR8M", dica:"Transação específica para ESTORNAR um documento de fatura já lançado.",
+     campos:[{l:"Documento estornado",v:"5105991244"},{l:"Documento válido restante",v:"5105991200"},{l:"Status",v:"Estornado com sucesso"}],
+     explicacao:"O <b>MR8M</b> cancela oficialmente o documento de fatura duplicado, removendo-o da fila de pagamento sem afetar o documento original válido — evita o pagamento em dobro."}
+  ],
+  resolucao:"Camila, confirmei: a fatura NF 88231 foi lançada duas vezes por engano. Já estornei o documento duplicado 5105991244 — o pagamento de hoje vai sair certo, só com o documento 5105991200."
+}
+];
+
+/* ---------- BASE DE CHAMADOS RESOLVIDOS, CENÁRIOS DE TESTE E TIPOS DE MOVIMENTO ---------- */
+const CATS = ["Compras","Estoque / MIGO","Mestre de material","Verificação de fatura","Determinação de contas","Pricing / Condições","Liberação / Release","Lote / Batch","Inventário físico","Autorizações","Integração / Config"];
+const TICKETS = [
+ {id:"CH-001",cat:"Compras",t:"Fonte não incluída na lista apesar de obrigatória",sym:"Ao criar o pedido o sistema bloqueia: a fonte de suprimento não consta na source list mesmo havendo info record.",cause:"Indicador de source list obrigatória ativo no centro sem entrada válida na lista de fontes.",sol:"Verifique a marcação de source list na visão de Compras do material (MM02) e cadastre/valide a lista em ME01 com fornecedor e datas de validade corretos.",tc:["ME01","MM02","ME03"],spro:"MM › Compras › Lista de Fontes › Definir exigência de SL por centro"},
+ {id:"CH-002",cat:"Compras",t:"Pedido duplicado para a mesma requisição",sym:"Compradores geram dois POs para a mesma PR, gerando GR e fatura em duplicidade.",cause:"Ausência de checagem de duplicidade na conversão PR→PO.",sol:"Restrinja autorizações de comprador em OMET e implemente BAdI/user-exit para sinalizar requisição já convertida antes de gravar o pedido.",tc:["OMET","ME21N","ME59N"],spro:"MM › Compras › Autorização do comprador (controle de funções)"},
+ {id:"CH-003",cat:"Compras",t:"Conversão automática PR → PO falha",sym:"ME59N não converte a requisição em pedido automaticamente.",cause:"Falta da marca de pedido automático no mestre do fornecedor e/ou na visão de compras do material, ou dados obrigatórios ausentes na PR.",sol:"Ative 'Pedido automático' em XK02 (fornecedor) e na visão Compras do material (MM02); garanta source list e estratégia de liberação concluída antes de rodar ME59N.",tc:["ME59N","XK02","MM02"],spro:"MM › Compras › Requisição › Criar PO automaticamente"},
+ {id:"CH-004",cat:"Compras",t:"Impressão de PO com dados de contato errados",sym:"O pedido impresso traz telefone/dados desatualizados mesmo com o mestre do usuário correto.",cause:"Dado vem do cadastro do grupo de compras, não do usuário.",sol:"Atualize o registro do grupo de compras na tabela T024 (visualize via SE16) e revise o formulário de impressão.",tc:["SE16","OME4"],spro:"MM › Compras › Criar grupos de compras"},
+ {id:"CH-005",cat:"Compras",t:"Datas de remessa divergentes em contrato de fornecimento",sym:"As linhas de programação do scheduling agreement mostram datas que não batem com o acordo.",cause:"Programação de remessas desatualizada ou mestre do fornecedor inconsistente.",sol:"Reabra o contrato em ME32L/ME33L, corrija as linhas de programação e alinhe os prazos do mestre do fornecedor.",tc:["ME32L","ME33L","ME38"],spro:"MM › Compras › Contrato de fornecimento"},
+ {id:"CH-006",cat:"Liberação / Release",t:"Estratégia de liberação não exibe os campos esperados",sym:"Na liberação da requisição alguns campos aparecem ocultos ou não editáveis.",cause:"Chave de seleção de campo do indicador de liberação está restringindo a tela.",sol:"Identifique o indicador de liberação da PR, verifique a chave de seleção de campo associada e ajuste o layout de tela no nível de documento em OLME.",tc:["OLME","ME54N"],spro:"MM › Compras › Requisição › Procedimento de liberação com classificação"},
+ {id:"CH-007",cat:"Compras",t:"Preço incorreto trazido para o pedido",sym:"O PO não puxa o preço esperado da fonte.",cause:"Source list ou info record com condição/validade incorreta.",sol:"Confira a fonte em ME01 (fornecedor e validade) e as condições de preço do info record em ME13; ajuste e reprocesse o pedido.",tc:["ME01","ME13","ME12"],spro:"MM › Compras › Registro info de compras"},
+ {id:"CH-008",cat:"Compras",t:"Adiantamento no cabeçalho do PO não distribui para os itens",sym:"Percentual e vencimento de adiantamento informados no cabeçalho não descem para os itens.",cause:"Comportamento padrão: com a função LOG_MMFI_P2P ativa o dado fica no cabeçalho e não há algoritmo padrão de rateio para itens.",sol:"Informe os dados de adiantamento item a item; o SAP não distribui automaticamente do cabeçalho para os itens.",tc:["ME22N","SFW5"],spro:"Business Function LOG_MMFI_P2P (Down Payment em Compras)"},
+ {id:"CH-009",cat:"Estoque / MIGO",t:"Estoque negativo e mensagem M7 021",sym:"Ao lançar saída aparece M7 021 ou o sistema impede saldo negativo.",cause:"Estoque negativo permitido no material mas não habilitado no Customizing do centro/depósito; mensagem M7 021 é hard-coded em vários programas.",sol:"Permita estoque negativo por centro/depósito em OMJ1, ative o indicador no mestre do material e ajuste o controle de mensagens em OMCQ. Consulte a SAP Note 24312 sobre M7 021.",tc:["OMJ1","OMCQ","MM02"],spro:"MM › Gestão de estoques › Saída/Transferência › Permitir estoque negativo"},
+ {id:"CH-010",cat:"Estoque / MIGO",t:"Reversão de movimento de mercadoria bloqueada",sym:"Não é possível estornar o documento de material.",cause:"Status do documento original impede estorno ou tipo de movimento sem reversão configurada.",sol:"Verifique o status em MB03, confirme o tipo de movimento de estorno e processe a anulação por MBST.",tc:["MB03","MBST","MIGO"],spro:"MM › Gestão de estoques › Tipos de movimento"},
+ {id:"CH-011",cat:"Estoque / MIGO",t:"Sucata (mov. 551) não aparece nos relatórios",sym:"Quantidades sucateadas não são rastreáveis corretamente.",cause:"Movimento 551 lançando contra conta genérica, sem separação.",sol:"Crie um material específico para sucata e direcione o movimento 551 a uma conta dedicada; acompanhe pelos relatórios padrão de estoque.",tc:["MB1A","MIGO","MB51"],spro:"MM › Gestão de estoques › Tipos de movimento (551)"},
+ {id:"CH-012",cat:"Estoque / MIGO",t:"'Update was terminated' ao salvar MIGO",sym:"O documento de material grava, mas ao voltar/exibir ocorre dump 'UPDATE WAS TERMINATED'.",cause:"Conta contábil de consumo usada na atribuição contábil provocando erro na atualização.",sol:"Isole o problema criando POs de teste com tipos/contas diferentes; corrija a conta de consumo / atribuição contábil que dispara o dump.",tc:["MIGO","ST22","SM13"],spro:"MM › Determinação de contas (revisar conta de consumo)"},
+ {id:"CH-013",cat:"Estoque / MIGO",t:"Erro de impressora ao processar saída contra STO",sym:"Documento de saída não conclui porque busca impressora não configurada.",cause:"Dispositivo de saída (spool) não mantido no perfil do usuário.",sol:"Em System › User Profile › Own Data (SU3), aba Defaults, informe o Output Device e marque 'Output Immediately'.",tc:["SU3","MIGO"],spro:"Perfil do usuário › Defaults › Spool Control"},
+ {id:"CH-014",cat:"Determinação de contas",t:"Seleção de campo do mov. 561 difere da conta (erro 023)",sym:"'Field selection for movement type 561 / acct ... differs (023)'.",cause:"Divergência de status de campo entre o tipo de movimento e a conta contábil.",sol:"Abra a conta em FS00, marque 'Lançamento automático' e ajuste o grupo de status de campo (ex.: G006 - contas de material).",tc:["FS00","OMJJ"],spro:"FI › Conta razão (grupo de status de campo) / OMJJ"},
+ {id:"CH-015",cat:"Mestre de material",t:"Fator de conversão de unidade não encontrado",sym:"Transação falha por conversão entre unidade base e alternativa ausente.",cause:"Conversão não mantida no mestre do material.",sol:"Em MM02, aba Unidades de medida / Dados adicionais, cadastre o fator de conversão entre a unidade base e a alternativa.",tc:["MM02"],spro:"Logística geral › Mestre de material › Unidades de medida"},
+ {id:"CH-016",cat:"Inventário físico",t:"Divergência entre contagem física e sistema",sym:"Contagem do inventário não bate com o saldo do sistema.",cause:"Processo de contagem/ciclo desalinhado com o perfil do depósito.",sol:"Use o fluxo MI01 (criar) → MI04 (contagem) → MI07 (lançar diferença) e acompanhe pendências em MI20; ajuste frequência de contagem cíclica.",tc:["MI01","MI04","MI07","MI20"],spro:"MM › Inventário físico › Contagem cíclica"},
+ {id:"CH-017",cat:"Mestre de material",t:"Material criado com tipo errado",sym:"Usuário cadastrou material no tipo incorreto.",cause:"Erro de entrada na criação.",sol:"Altere o tipo de material por MMAM, observando compatibilidade de visões e atualização quantidade/valor.",tc:["MMAM","MM02"],spro:"Logística geral › Mestre de material › Tipos de material"},
+ {id:"CH-018",cat:"Mestre de material",t:"Conta obrigatória / atualização quantidade-valor inativa",sym:"Erro pedindo categoria de atribuição contábil ou bloqueio na visão contábil.",cause:"Atualização de quantidade/valor não ativada para o tipo de material na área de avaliação.",sol:"Em OMS2 selecione o tipo de material, abra 'Atualização quantidade/valor' e marque quantidade e valor para as áreas de avaliação (centros) corretas.",tc:["OMS2","MM02"],spro:"Logística geral › Mestre de material › Atributos dos tipos de material"},
+ {id:"CH-019",cat:"Mestre de material",t:"Bloqueio de dados ao alterar o material",sym:"Erro de lock quando vários usuários editam o mesmo material.",cause:"Edição concorrente do mesmo registro.",sol:"Garanta um único editor por vez (MM02), verifique bloqueios em SM12 e agende alterações em massa em horários de baixa demanda.",tc:["MM02","SM12"],spro:"—"},
+ {id:"CH-020",cat:"Mestre de material",t:"Materiais duplicados no cadastro",sym:"Mesmo material cadastrado mais de uma vez.",cause:"Criação simultânea / falta de validação.",sol:"Rode relatórios de consistência, identifique e mescle duplicados conforme as diretrizes de governança e reforce validações de criação.",tc:["MM01","MM02","MM06"],spro:"Logística geral › Mestre de material › Configurações básicas"},
+ {id:"CH-021",cat:"Mestre de material",t:"Tipo de avaliação não determinado",sym:"'Valuation type not determined' em pricing ou lançamento.",cause:"Classe/tipo de avaliação não atribuído ao material.",sol:"Revise a visão Contabilidade em MM02 e confira a atribuição de classe/tipo de avaliação no Customizing de avaliação e determinação de contas.",tc:["MM02","OMSK"],spro:"MM › Avaliação e determinação de contas"},
+ {id:"CH-022",cat:"Verificação de fatura",t:"Fatura bloqueada por tolerância",sym:"MIRO não lança por exceder tolerância de preço/quantidade.",cause:"Diferença acima dos limites de tolerância configurados.",sol:"Ajuste os limites em OMR6 conforme a política da empresa; libere faturas bloqueadas por MRBR e reprocesse em MIRO.",tc:["OMR6","MIRO","MRBR"],spro:"MM › Verificação de faturas › Tolerâncias"},
+ {id:"CH-023",cat:"Verificação de fatura",t:"Cancelamento de MIRO: campo de balanceamento do centro de lucro vazio",sym:"Ao estornar a fatura: 'balancing field profit center is empty for item X'.",cause:"Conta (GL) sem elemento de custo / centro de custo associado ao centro de lucro.",sol:"Com apoio de FI/CO, mantenha o elemento de custo para a conta e o centro de custo no centro de lucro; então estorne novamente.",tc:["MR8M","KA01","KS02"],spro:"FI/CO › Contabilidade de centro de lucro"},
+ {id:"CH-024",cat:"Determinação de contas",t:"Erro na determinação da conta de compensação GR/IR",sym:"Falha na determinação automática de conta no GR/IR.",cause:"Conta da transação WRX (GR/IR) não mantida em OBYC.",sol:"Mantenha a conta da chave WRX em OBYC; analise saldos em FBL3N e compense pendências por MR11.",tc:["OBYC","MR11","FBL3N"],spro:"MM › Avaliação e determinação de contas automática (WRX)"},
+ {id:"CH-025",cat:"Verificação de fatura",t:"Fatura bloqueada por diferença de preço",sym:"Fatura fica retida (bloqueio R) por divergência de preço.",cause:"Preço da fatura difere do PO além da tolerância.",sol:"Analise o motivo do bloqueio e libere por MRBR após validação, ou ajuste o preço no PO/info record.",tc:["MRBR","MIRO"],spro:"MM › Verificação de faturas › Bloqueio de faturas"},
+ {id:"CH-026",cat:"Determinação de contas",t:"'Account determination for entry BSV not possible'",sym:"Lançamento falha pedindo conta da transação BSV.",cause:"Conta da chave BSV (recebimento de subcontratação) não configurada.",sol:"Em OBYC mantenha a conta da transação BSV conforme a modificação de conta / grupo de avaliação.",tc:["OBYC"],spro:"MM › Determinação de contas (BSV)"},
+ {id:"CH-027",cat:"Determinação de contas",t:"Transação FRL não determinada",sym:"'Account determination for entry FRL not possible' em serviços/atividade externa.",cause:"Conta da chave FRL (custos de atividade/serviço externo) não mantida.",sol:"Configure a conta da transação FRL em OBYC para o grupo de avaliação aplicável.",tc:["OBYC"],spro:"MM › Determinação de contas (FRL)"},
+ {id:"CH-028",cat:"Determinação de contas",t:"Diferença de preço (PRD) sem conta",sym:"Lançamento com preço-padrão exige conta de diferença de preço.",cause:"Conta da transação PRD não mantida.",sol:"Mantenha a conta da chave PRD em OBYC para diferenças de preço por grupo de avaliação.",tc:["OBYC"],spro:"MM › Determinação de contas (PRD)"},
+ {id:"CH-029",cat:"Determinação de contas",t:"Período contábil não aberto",sym:"'Posting period ... is not open' ao lançar.",cause:"Período do MM e/ou do FI fechado.",sol:"Abra o período de MM em MMRV/MMPV e o período do FI em OB52, conforme a variante de lançamento.",tc:["MMRV","MMPV","OB52"],spro:"MM › Gestão de estoques › Período contábil"},
+ {id:"CH-030",cat:"Pricing / Condições",t:"Subtotal de condição não é transferido (KZWI)",sym:"Descontos/encargos calculam errado por subtotal mal mapeado.",cause:"Campo de subtotal do esquema de cálculo incorreto.",sol:"Revise o esquema em M/08 garantindo o subtotal correto (ex.: KZWI1); valide o tipo de condição em M/06 e teste a determinação de preço.",tc:["M/08","M/06"],spro:"MM › Compras › Determinação de preço por condições"},
+ {id:"CH-031",cat:"Pricing / Condições",t:"Subcontratação: condição de preço não calcula",sym:"Tipo de condição não é trazido no processo de subcontratação.",cause:"Condição ausente no esquema e/ou determinação de esquema de documento.",sol:"Mantenha o tipo de condição no esquema, vincule o esquema de documento (OVKK) e confira a configuração de faturamento relacionada.",tc:["M/08","OVKK"],spro:"MM/SD › Determinação de esquema de cálculo"},
+ {id:"CH-032",cat:"Pricing / Condições",t:"Novos códigos de imposto (IGST/RCM)",sym:"Necessidade de novas alíquotas de imposto para importação.",cause:"Tipos de condição/códigos de imposto inexistentes.",sol:"Crie os tipos de condição, atribua ao esquema de cálculo e configure os códigos de imposto e contas correspondentes.",tc:["FTXP","OBYZ","M/06"],spro:"FI › Impostos sobre vendas/compras"},
+ {id:"CH-033",cat:"Lote / Batch",t:"Data de validade do lote não atualiza",sym:"Validade do lote não é preenchida na entrada.",cause:"Campo de validade desabilitado/mal configurado.",sol:"Confira os dados de lote em MM02/MSC2N e habilite o campo de validade no Customizing de Batch Management; teste com um lote novo.",tc:["MM02","MSC2N"],spro:"MM › Administração de lotes"},
+ {id:"CH-034",cat:"Lote / Batch",t:"Classificação de lote com característica faltando",sym:"Erro de classificação por característica/atributo ausente.",cause:"Característica não definida/atribuída à classe do lote.",sol:"Revise o lote em MSC2N e a classificação em CL30N; cadastre as características faltantes em CT04 e reteste.",tc:["MSC2N","CL30N","CT04"],spro:"Logística geral › Classificação de lotes"},
+ {id:"CH-035",cat:"Autorizações",t:"'Not authorized to post material document'",sym:"Usuário sem permissão para lançar documento de material.",cause:"Objeto de autorização ausente no perfil.",sol:"Logo após o erro, analise em SU53; ajuste a role em PFCG incluindo as autorizações de MIGO/MB1A/MB1B e peça novo logon.",tc:["SU53","PFCG"],spro:"Basis › Administração de autorizações"},
+ {id:"CH-036",cat:"Autorizações",t:"Usuário enxerga documentos de outras filiais",sym:"Usuário de uma filial processa documentos de outras.",cause:"Role sem restrição por centro/organização de compras.",sol:"Revise os objetos de autorização por centro e organização de compras na role e reatribua os perfis.",tc:["PFCG","SU01"],spro:"Basis › Roles por centro/org. de compras"},
+ {id:"CH-037",cat:"Integração / Config",t:"Workflow de liberação não dispara",sym:"'Linkage to object BUS2009 event ... cannot be written'.",cause:"Vínculo de evento do objeto de negócio não ativado.",sol:"Verifique o linkage em SWE2 para o objeto/evento (ex.: BUS2009), reative e acompanhe os logs em SWEL.",tc:["SWE2","SWEL"],spro:"Basis › Workflow › Linkage de eventos"},
+ {id:"CH-038",cat:"Integração / Config",t:"MM e WM fora de sincronia",sym:"Movimentos de MM não refletem no WM.",cause:"Integração MM↔WM não ativada ou visão WM inconsistente.",sol:"Confirme as interfaces em LE › WM, valide a visão WM no MM02 e rode os jobs/relatórios de reconciliação para alinhar os movimentos.",tc:["MM02","LX..","LT.."],spro:"Logistics Execution › WM › Interfaces"},
+ {id:"CH-039",cat:"Integração / Config",t:"Inspeção QM não cria lote na entrada",sym:"GR não gera lote de inspeção mesmo com material marcado.",cause:"Configuração de inspeção/integração MM-QM incompleta.",sol:"Ative o indicador de inspeção na visão QM (MM02) e revise o tipo/origem de inspeção no Customizing de QM; reteste o GR.",tc:["MM02","QA32"],spro:"QM › Inspeção de qualidade › Lote de inspeção"},
+ {id:"CH-040",cat:"Integração / Config",t:"Número range RF_BELEG inexistente",sym:"'For object RF_BELEG ..., number range interval ... does not exist'.",cause:"Intervalo de numeração do objeto não criado.",sol:"Crie/mantenha o intervalo do objeto em FBN1 para o código de empresa e exercício.",tc:["FBN1"],spro:"FI › Documento › Intervalos de numeração"},
+ {id:"CH-041",cat:"Integração / Config",t:"Range de tipo de evento (IB) inexistente",sym:"'Number range for trans./event type IB ... does not exist'.",cause:"Range do tipo de transação/evento de estoque não definido.",sol:"Defina o intervalo do tipo de evento em OMBT para o exercício correspondente.",tc:["OMBT"],spro:"MM › Gestão de estoques › Intervalos de numeração"},
+ {id:"CH-042",cat:"Integração / Config",t:"Taxa de câmbio ausente",sym:"'Enter rate EUR/INR rate type M ...'.",cause:"Taxa de câmbio não cadastrada para a data.",sol:"Cadastre/atualize a taxa em OB08 para o par de moedas e tipo de taxa, validando a data.",tc:["OB08"],spro:"SAP NetWeaver › Moedas › Taxas de câmbio"},
+ {id:"CH-043",cat:"Integração / Config",t:"País sem moeda forte definida",sym:"'Country ... does not store a hard currency'.",cause:"Configuração de país sem moeda forte.",sol:"Defina a moeda forte do país em OY01.",tc:["OY01"],spro:"Global Settings › Países"},
+ {id:"CH-044",cat:"Integração / Config",t:"Código de empresa não atribuído ao país/esquema",sym:"'Company code not assigned to country or country to the calculation procedure'.",cause:"País não vinculado ao procedimento de cálculo de imposto.",sol:"Vincule o país ao procedimento de cálculo em FI › Configurações de impostos sobre vendas/compras.",tc:["OBBG"],spro:"FI › Impostos › Atribuir país ao procedimento de cálculo"},
+ {id:"CH-045",cat:"Estoque / MIGO",t:"STO entre empresas: estoque em trânsito negativo",sym:"Valores negativos no estoque em trânsito em transferência cross-company.",cause:"GR lançado antes do GI; o estoque em trânsito é virtual e calculado pelo histórico do PO.",sol:"Garanta a sequência correta: primeiro a saída (GI) e depois a entrada (GR); o trânsito é dinâmico e não fica em tabela física.",tc:["VL10B","VL02N","MIGO"],spro:"MM › Transferência entre centros (STO)"},
+ {id:"CH-046",cat:"Verificação de fatura",t:"Débito/crédito posterior (subsequent debit)",sym:"Necessidade de ajustar valor faturado sem alterar quantidade.",cause:"Diferença de preço posterior ao GR/IR.",sol:"Lance débito ou crédito posterior em MIRO selecionando a operação adequada, referenciando o PO.",tc:["MIRO"],spro:"MM › Verificação de faturas › Débito/crédito posterior"},
+ {id:"CH-047",cat:"Estoque / MIGO",t:"Identificar user-exit antes de salvar o GR",sym:"Necessário saber qual exit dispara antes de gravar o documento de GR.",cause:"Enhancement customizado pode interferir no lançamento.",sol:"Pesquise exits em SMOD (frequente: MB_CF001) e simule um GR para validar o impacto antes de gravar.",tc:["SMOD","CMOD","MIGO"],spro:"Basis › Enhancements (SMOD/CMOD)"}
+];
+const MOVES = [
+ ["101","Entrada de mercadoria para pedido de compra / ordem","102"],
+ ["103","Entrada para PO em estoque bloqueado de GR","104"],
+ ["105","Liberação do estoque bloqueado de GR para o PO","106"],
+ ["121","Ajuste posterior para subcontratação (não manual)","—"],
+ ["122","Devolução ao fornecedor (referente ao PO)","123"],
+ ["161","Devolução para pedido marcado como item de retorno","162"],
+ ["201","Saída de mercadoria para centro de custo","202"],
+ ["221","Saída de mercadoria para projeto","222"],
+ ["261","Saída de mercadoria para ordem","262"],
+ ["301","Transferência centro a centro em uma etapa","302"],
+ ["305","Transferência centro a centro em duas etapas (entrada)","306"],
+ ["311","Transferência depósito a depósito em uma etapa","312"],
+ ["313","Transferência depósito a depósito em duas etapas (saída)","314"],
+ ["321","Transferência: inspeção de qualidade → livre utilização","322"],
+ ["343","Transferência: bloqueado → livre utilização","344"],
+ ["349","Transferência: bloqueado → inspeção de qualidade","350"],
+ ["411","Transferência de estoque especial (E,K,Q) para estoque próprio","412"],
+ ["501","Entrada de mercadoria sem pedido de compra","502"],
+ ["511","Entrada de mercadoria gratuita (free of charge)","512"],
+ ["541","Fornecimento de componentes ao subcontratado","542"],
+ ["543","Consumo de componentes na subcontratação","544"],
+ ["551","Saída de mercadoria para sucateamento","552"],
+ ["561","Entrada inicial de saldo (carga de cutover)","562"],
+ ["601","Saída de mercadoria para remessa (SD)","602"],
+ ["641","Saída para STO com remessa (estoque em trânsito)","642"],
+ ["701","Entrada por inventário físico (livre utilização)","702"],
+ ["703","Entrada por inventário físico (inspeção de qualidade)","704"]
+];
+const TEST_SCENARIOS = [
+ {id:"S1",title:"Compra padrão (Procure-to-Pay)",obj:"Validar o ciclo completo de aquisição com requisição, pedido, recebimento e fatura.",
+  pre:"Material de estoque, fornecedor com info record, conta GR/IR (WRX) configurada.",
+  steps:[["ME51N","Criar requisição de compra do material","PR gerada com nº"],["ME21N","Criar pedido referenciando a PR",["PO criado","—"]],["ME29N","Liberar o pedido (se houver estratégia)","Indicador de liberação OK"],["MIGO","Entrada de mercadoria contra o PO","101"],["MIRO","Lançar a fatura do fornecedor","Documento contábil + compensação GR/IR"],["MR11","Verificar saldo GR/IR","Sem pendência residual"]]},
+ {id:"S2",title:"Transferência entre centros (STO)",obj:"Validar transferência com remessa e estoque em trânsito entre dois centros.",
+  pre:"Material estendido aos dois centros; tipo de PO UB; rota/remessa configurada.",
+  steps:[["ME21N","Criar STO (tipo UB) centro emissor → recebedor","STO criado"],["VL10B","Criar remessa de saída a partir do STO","Remessa gerada"],["VL02N","Lançar saída de mercadoria (PGI) na remessa","641"],["MIGO","Entrada no centro recebedor contra a STO","101"]]},
+ {id:"S3",title:"Subcontratação",obj:"Validar fornecimento de componentes e recebimento do produto subcontratado.",
+  pre:"PO item categoria L com lista de componentes; material do produto e componentes em estoque.",
+  steps:[["ME21N","Criar PO de subcontratação (item L)","PO com BOM de componentes"],["MIGO / ME2O","Fornecer componentes ao subcontratado","541"],["MIGO","Receber o produto acabado (consumo automático)","101 + 543"],["MIRO","Lançar fatura do serviço de subcontratação","Conta FRL/BSV correta"]]},
+ {id:"S4",title:"Consignação",obj:"Validar compra em consignação, transferência para estoque próprio e acerto.",
+  pre:"Info record de consignação; material com gestão de estoque especial K.",
+  steps:[["ME21N","Criar PO de consignação (item K)","PO de consignação"],["MIGO","Entrada para estoque de consignação","101 (estoque K)"],["MB1B","Retirar do estoque de consignação para próprio","411 K"],["MRKO","Acerto/liquidação do consignado","Fatura de consignação gerada"]]},
+ {id:"S5",title:"Devolução a fornecedor",obj:"Validar devolução de material recebido com a respectiva nota de crédito.",
+  pre:"GR previamente lançado (101) contra o PO.",
+  steps:[["MIGO","Devolução referente ao PO/documento","122"],["MIRO","Lançar nota de crédito do fornecedor","Crédito vinculado ao PO"]]},
+ {id:"S6",title:"Inventário físico",obj:"Validar contagem, lançamento de diferenças e ajuste de saldo.",
+  pre:"Saldo em estoque para o material/centro.",
+  steps:[["MI01","Criar documento de inventário","Doc. de inventário"],["MI04","Lançar contagem física","Quantidades contadas"],["MI07","Lançar diferença de inventário","701/702 conforme ajuste"],["MI20","Conferir lista de diferenças","Pendências zeradas"]]},
+ {id:"S7",title:"Carga inicial de estoque (cutover)",obj:"Validar entrada inicial de saldos em projeto de implementação.",
+  pre:"Material criado com visões contábeis; período aberto.",
+  steps:[["MB1C","Entrada inicial de saldo","561"],["MMBE","Conferir saldo carregado","Estoque atualizado"]]},
+ {id:"S8",title:"Sucateamento",obj:"Validar a baixa de material como sucata para conta dedicada.",
+  pre:"Material/centro com saldo; conta de sucata configurada.",
+  steps:[["MB1A","Saída para sucateamento","551"],["MB51","Conferir o lançamento","Documento 551 listado"]]}
+];
+
+/* ---------- STATE ---------- */
+let state = {
+  view: 'treino', // 'treino' | 'kb' | 'testscn' | 'movimentos' | 'referencia' | 'meuscasos'
+  scenarioIdx: 0,
+  stepIdx: 0,
+  score: 0,
+  resolved: 0,
+  wrongAttempts: 0,
+  showingSuccess: false,
+  showingResolution: false,
+  finished: false,
+  hintUsedThisStep: false,
+  refSearch: '',
+  refCat: 'Todas',
+  // Base de chamados resolvidos (KB)
+  kbQuery: '',
+  kbCat: 'Todos',
+  // Cenários de teste ponta a ponta
+  testScnExec: {},   // { S1: {steps:{p0:'ok',...}, status, owner, date, notes} }
+  openTestScn: null,
+  // Meus casos de teste
+  myCases: [],
+  caseForm: { title:'', area: CATS[0], type:'Cenário', input:'', expected:'', tcodes:'', status:'Pendente' },
+  storageReady: false,
+  storageChecked: false,
+};
+
+const hasStore = typeof window!=="undefined" && window.storage && typeof window.storage.get==="function";
+
+async function loadPersisted(){
+  if(!hasStore){ state.storageChecked = true; return; }
+  try{
+    const s = await window.storage.get('mm_test_scn_exec');
+    if(s && s.value) state.testScnExec = JSON.parse(s.value);
+  }catch(e){}
+  try{
+    const c = await window.storage.get('mm_my_cases');
+    if(c && c.value) state.myCases = JSON.parse(c.value);
+  }catch(e){}
+  state.storageReady = true;
+  state.storageChecked = true;
+}
+async function saveTestScnExec(){
+  if(!hasStore) return;
+  try{ await window.storage.set('mm_test_scn_exec', JSON.stringify(state.testScnExec)); }catch(e){}
+}
+async function saveMyCases(){
+  if(!hasStore) return;
+  try{ await window.storage.set('mm_my_cases', JSON.stringify(state.myCases)); }catch(e){}
+}
+
+const el = document.getElementById('app');
+
+function currentScenario(){ return SCENARIOS[state.scenarioIdx]; }
+function currentStep(){ return currentScenario().steps[state.stepIdx]; }
+
+function normalize(v){
+  return v.trim().toUpperCase().replace(/^\/N/,'').replace(/^\/O/,'');
+}
+
+function renderTopTabs(){
+  const tabs = [
+    ['treino', '📋 Console de chamados'],
+    ['kb', '🗂 Base de chamados resolvidos'],
+    ['testscn', '✅ Cenários de teste'],
+    ['movimentos', '🔄 Tipos de movimento'],
+    ['referencia', '📖 Referência de transações'],
+    ['meuscasos', '📝 Meus casos de teste'],
+  ];
+  return `
+    <div class="toptabs">
+      ${tabs.map(([id,label])=>`<button class="toptab ${state.view===id?'active':''}" data-view="${id}">${label}</button>`).join('')}
+    </div>
+  `;
+}
+
+function wireTopTabs(){
+  document.querySelectorAll('.toptab').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      state.view = btn.dataset.view;
+      render();
+    });
+  });
+}
+
+function renderShell(){
+  return `
+    <div class="shell">
+      <span class="shell-menu-icon">☰</span>
+      <div class="shell-logo">SAP</div>
+      <div class="shell-title">S/4HANA</div>
+      <div class="shell-spacer"></div>
+      <div class="shell-stats">
+        <div class="stat-chip">Pontos: <b>${state.score}</b></div>
+        <div class="stat-chip">Resolvidos: <b>${state.resolved}</b></div>
+      </div>
+      <div class="shell-icons">
+        <div class="shell-icon-btn">🔍</div>
+        <div class="shell-icon-btn">🔔<span class="badge">${SCENARIOS.length - state.resolved}</span></div>
+      </div>
+      <div class="shell-avatar">JR</div>
+    </div>
+    <div class="appbar">
+      <span>Gestão de Materiais (MM)</span><span class="crumb-sep">›</span><b>Console de Treinamento — Consultor Júnior</b>
+    </div>
+  `;
+}
+
+function render(){
+  if(state.view === 'kb'){ renderKB(); return; }
+  if(state.view === 'testscn'){ renderTestScenarios(); return; }
+  if(state.view === 'movimentos'){ renderMovements(); return; }
+  if(state.view === 'meuscasos'){ renderMyCases(); return; }
+  if(state.view === 'referencia'){ renderReference(); return; }
+  if(state.finished){ renderSummary(); return; }
+
+  const sc = currentScenario();
+  const step = currentStep();
+  const totalSteps = sc.steps.length;
+
+  el.innerHTML = `
+    ${renderShell()}
+    ${renderTopTabs()}
+    <div class="cmdbar">
+      <span class="cmd-label">CÓDIGO DE TRANSAÇÃO</span>
+      <div class="cmd-field">
+        <span class="cmd-field-icon">⌨</span>
+        <input id="cmdInput" placeholder="Digite a transação, ex: ME21N" ${state.showingSuccess?'disabled':''} maxlength="20">
+        <button class="cmd-go" id="cmdGo" ${state.showingSuccess?'disabled':''}>Executar</button>
+      </div>
+      <button class="cmd-hint-btn" id="hintBtn" ${state.showingSuccess?'disabled':''}>💡 Dica (-3 pts)</button>
+      <span style="margin-left:auto;font-size:12px;color:var(--muted);">Chamado ${state.scenarioIdx+1}/${SCENARIOS.length} · Etapa ${state.stepIdx+1}/${totalSteps}</span>
+    </div>
+
+    <div class="layout">
+      ${renderSidebar()}
+      <div class="main">
+        ${renderTicketCard(sc, step, totalSteps)}
+      </div>
+    </div>
+    <footer class="hint-note">Simulação didática — telas e dados são fictícios, criados para fins de treinamento.</footer>
+  `;
+
+  wireTopTabs();
+
+  document.querySelectorAll('.grp-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      btn.parentElement.classList.toggle('open');
+    });
+  });
+
+  const input = document.getElementById('cmdInput');
+  const go = document.getElementById('cmdGo');
+  const hintBtn = document.getElementById('hintBtn');
+  if(input){
+    input.focus();
+    input.addEventListener('keydown',e=>{ if(e.key==='Enter') submitCmd(); });
+  }
+  if(go) go.addEventListener('click', submitCmd);
+  if(hintBtn) hintBtn.addEventListener('click', showHint);
+
+  const cont = document.getElementById('continueBtn');
+  if(cont) cont.addEventListener('click', nextStepOrResolution);
+
+  const nextTicket = document.getElementById('nextTicketBtn');
+  if(nextTicket) nextTicket.addEventListener('click', goNextTicket);
+}
+
+function renderSidebar(){
+  const groupsHtml = TCODES.map((g,i)=>`
+    <div class="grp ${i===0?'open':''}">
+      <button class="grp-btn"><span>${g.grupo}</span><span class="grp-arrow">▶</span></button>
+      <div class="grp-list">
+        ${g.itens.map(it=>`<div class="tcode-row"><code>${it.code}</code><span>${it.desc}</span></div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  const dotsHtml = SCENARIOS.map((s,i)=>{
+    let cls='dot';
+    if(i < state.scenarioIdx) cls+=' done';
+    else if(i === state.scenarioIdx) cls+=' current';
+    return `<div class="${cls}" title="${s.titulo}">${i+1}</div>`;
+  }).join('');
+
+  return `
+    <div class="sidebar">
+      <div class="side-card progress-card">
+        <div class="progress-title">Progresso dos chamados</div>
+        <div class="dots">${dotsHtml}</div>
+      </div>
+      <div class="side-card">
+        <div class="side-head">Transações de referência</div>
+        ${groupsHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderTicketCard(sc, step, totalSteps){
+  const req = sc.requester;
+  const prioClass = 'prio-' + req.prioridade.replace('é','e');
+
+  let stepBlock = '';
+  if(state.showingResolution){
+    stepBlock = `
+      <div class="step-card">
+        <div class="statusbar ok">✔ Todas as etapas concluídas para este chamado.</div>
+        <div class="resolution">
+          <b>Você → ${req.nome}:</b><br>${sc.resolucao}
+        </div>
+        <div class="actions-row">
+          <button class="btn btn-primary" id="nextTicketBtn">Próximo chamado →</button>
+        </div>
+      </div>
+    `;
+  } else {
+    stepBlock = `
+      <div class="step-card">
+        <div class="step-label">ETAPA ${state.stepIdx+1} DE ${totalSteps} — ${step.titulo.toUpperCase()}</div>
+        <div class="step-instr">${step.instrucao}</div>
+        ${state.statusMsg ? `<div class="statusbar ${state.statusType}">${state.statusMsg}</div>` : ''}
+        ${state.showingSuccess ? `
+          <div class="mock-screen">
+            <div class="mock-head">Tela simulada — transação ${step.tcode}</div>
+            ${step.campos.map(c=>`<div class="mock-row"><div>${c.l}</div><div>${c.v}</div></div>`).join('')}
+          </div>
+          <div class="explain">${step.explicacao}</div>
+          <div class="actions-row">
+            <button class="btn btn-primary" id="continueBtn">Continuar →</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  return `
+    <div class="ticket-card">
+      <div class="ticket-head">
+        <div class="avatar">${req.iniciais}</div>
+        <div style="flex:1">
+          <div class="ticket-meta-top">
+            <div class="ticket-who"><b>${req.nome}</b><div>${req.cargo}</div></div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              ${sc.tipo ? `<div class="tipo-tag">🛠 ${sc.tipo}</div>` : ''}
+              <div class="prio ${prioClass}">PRIORIDADE ${req.prioridade.toUpperCase()}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ticket-msg">
+        <p class="ticket-title">${sc.titulo}</p>
+        <div class="bubble">${sc.mensagem}</div>
+      </div>
+    </div>
+    ${stepBlock}
+  `;
+}
+
+function submitCmd(){
+  if(state.showingSuccess || state.showingResolution) return;
+  const input = document.getElementById('cmdInput');
+  const val = normalize(input.value);
+  const step = currentStep();
+  if(!val){ return; }
+
+  if(val === step.tcode){
+    let pts = state.hintUsedThisStep ? 7 : 10;
+    state.score += pts;
+    state.showingSuccess = true;
+    state.statusMsg = `✔ Transação ${step.tcode} executada com sucesso. (+${pts} pts)`;
+    state.statusType = 'ok';
+    render();
+  } else {
+    state.score = Math.max(0, state.score - 2);
+    state.statusMsg = `✖ Transação incorreta para esta etapa. Tente novamente.`;
+    state.statusType = 'err';
+    render();
+    const freshInput = document.getElementById('cmdInput');
+    if(freshInput){
+      freshInput.classList.add('shake');
+      freshInput.focus();
+      setTimeout(()=>freshInput.classList.remove('shake'),300);
+    }
+  }
+}
+
+function showHint(){
+  const step = currentStep();
+  state.hintUsedThisStep = true;
+  state.statusMsg = `💡 Dica: ${step.dica}`;
+  state.statusType = 'hint';
+  render();
+}
+
+function nextStepOrResolution(){
+  const sc = currentScenario();
+  state.showingSuccess = false;
+  state.statusMsg = null;
+  state.hintUsedThisStep = false;
+  if(state.stepIdx < sc.steps.length - 1){
+    state.stepIdx += 1;
+  } else {
+    state.showingResolution = true;
+    state.resolved += 1;
+    state.score += 15;
+  }
+  render();
+}
+
+function goNextTicket(){
+  if(state.scenarioIdx < SCENARIOS.length - 1){
+    state.scenarioIdx += 1;
+    state.stepIdx = 0;
+    state.showingResolution = false;
+    state.showingSuccess = false;
+    state.statusMsg = null;
+    render();
+  } else {
+    state.finished = true;
+    render();
+  }
+}
+
+function renderSummary(){
+  el.innerHTML = `
+    ${renderShell()}
+    ${renderTopTabs()}
+    <div class="layout" style="grid-template-columns:1fr;">
+      <div class="summary">
+        <h2>Treinamento concluído 🎉</h2>
+        <p>Você resolveu todos os ${SCENARIOS.length} chamados simulados da rotina de um consultor MM Júnior.</p>
+        <div class="big">${state.score} pts</div>
+        <p style="color:var(--muted);font-size:13.5px;">Chamados resolvidos: ${state.resolved} de ${SCENARIOS.length}</p>
+        <button class="btn btn-primary" id="restartBtn">Recomeçar treinamento</button>
+      </div>
+    </div>
+  `;
+  wireTopTabs();
+  document.getElementById('restartBtn').addEventListener('click',()=>{
+    state.view = 'treino';
+    state.scenarioIdx = 0;
+    state.stepIdx = 0;
+    state.score = 0;
+    state.resolved = 0;
+    state.wrongAttempts = 0;
+    state.showingSuccess = false;
+    state.showingResolution = false;
+    state.finished = false;
+    state.hintUsedThisStep = false;
+    render();
+  });
+}
+
+function flash(){
+  const f = document.getElementById('flash');
+  if(!f) return;
+  f.classList.add('show');
+  clearTimeout(f._t);
+  f._t = setTimeout(()=>f.classList.remove('show'), 1400);
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+function statusTag(s){
+  const m = {'Pendente':'qa-st-pend','Em teste':'qa-st-run','Aprovado':'qa-st-ok','Reprovado':'qa-st-fail'};
+  return `<span class="qa-stat ${m[s]||'qa-st-pend'}">${(s||'Pendente').toUpperCase()}</span>`;
+}
+
+/* ---------- BASE DE CHAMADOS RESOLVIDOS (KB) ---------- */
+function renderKB(){
+  const q = state.kbQuery.trim().toLowerCase();
+  const cat = state.kbCat;
+  const list = TICKETS.filter(t=>{
+    const okCat = cat==='Todos' || t.cat===cat;
+    const hay = (t.id+t.t+t.sym+t.cause+t.sol+t.cat+t.tc.join(' ')+(t.spro||'')).toLowerCase();
+    return okCat && (q===''||hay.includes(q));
+  });
+
+  const pillsHtml = ['Todos', ...CATS].map(c=>`
+    <button class="ref-pill ${c===cat?'active':''}" data-cat="${c}">${c}</button>
+  `).join('');
+
+  const cardsHtml = list.length ? `<div class="kb-grid">${list.map(t=>`
+    <article class="kb-card">
+      <div class="kb-card-head">
+        <span class="kb-id">${t.id}</span>
+        <div><div class="kb-title">${t.t}</div><div class="kb-cat">${t.cat}</div></div>
+      </div>
+      <div class="kb-body">
+        <div class="kb-field"><span class="kb-lbl">Sintoma</span><p>${t.sym}</p></div>
+        <div class="kb-field"><span class="kb-lbl">Causa</span><p>${t.cause}</p></div>
+        <div class="kb-field"><span class="kb-lbl sol">Solução aplicada</span><p>${t.sol}</p></div>
+        <div class="kb-field"><span class="kb-lbl">Transações</span><div class="kb-tcodes">${t.tc.map(c=>`<span class="kb-tcode">${c}</span>`).join('')}</div></div>
+        ${t.spro && t.spro!=='—' ? `<div class="kb-field"><span class="kb-lbl">Caminho SPRO</span><div class="kb-spro">${t.spro}</div></div>` : ''}
+      </div>
+    </article>`).join('')}</div>` : `<div class="ref-empty">Nenhum chamado encontrado para esse filtro. Tente outro termo ou categoria.</div>`;
+
+  el.innerHTML = `
+    ${renderShell()}
+    ${renderTopTabs()}
+    <div class="ref-wrap">
+      <div class="ref-intro">
+        <h2>Base de chamados resolvidos</h2>
+        <p>Casos reais de suporte e implementação de SAP MM — sintoma, causa e solução aplicada, com transações e caminho de SPRO para reproduzir no ambiente de testes. ${TICKETS.length} chamados ao todo.</p>
+      </div>
+      <div class="ref-search">
+        <input id="kbSearchInput" type="text" placeholder="Buscar por erro, transação, palavra-chave... (ex: MIRO, M7 021, estoque negativo, OBYC)" value="${state.kbQuery.replace(/"/g,'&quot;')}">
+      </div>
+      <div class="ref-cat-pills">${pillsHtml}</div>
+      <div class="ref-count">${list.length} de ${TICKETS.length} chamados</div>
+      ${cardsHtml}
+    </div>
+    <footer class="hint-note">Base compilada de casos reais de suporte e implementação SAP MM, resumida em PT-BR para estudo e reprodução em ambiente de teste.</footer>
+  `;
+
+  wireTopTabs();
+  const searchInput = document.getElementById('kbSearchInput');
+  if(searchInput){
+    searchInput.addEventListener('input', e=>{
+      state.kbQuery = e.target.value;
+      render();
+      const fresh = document.getElementById('kbSearchInput');
+      if(fresh){ fresh.focus(); fresh.selectionStart = fresh.selectionEnd = fresh.value.length; }
+    });
+  }
+  document.querySelectorAll('.ref-pill').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      state.kbCat = btn.dataset.cat;
+      render();
+    });
+  });
+}
+
+/* ---------- CENÁRIOS DE TESTE PONTA A PONTA ---------- */
+function ensureScnExec(id){
+  if(!state.testScnExec[id]) state.testScnExec[id] = {steps:{}, status:'Pendente', owner:'', date:'', notes:''};
+  if(!state.testScnExec[id].steps) state.testScnExec[id].steps = {};
+}
+
+function renderTestScenarios(){
+  const itemsHtml = TEST_SCENARIOS.map(s=>{
+    const ex = state.testScnExec[s.id] || {};
+    const doneCount = Object.values(ex.steps||{}).filter(v=>v==='ok').length;
+    const pct = Math.round(doneCount/s.steps.length*100);
+    const isOpen = state.openTestScn === s.id;
+    return `
+    <div class="qa-item ${isOpen?'open':''}" data-id="${s.id}">
+      <div class="qa-head" data-toggle="${s.id}">
+        <div class="qa-num">${s.id}</div>
+        <div style="flex:1"><h3>${s.title}</h3><div class="qa-obj">${s.obj}</div></div>
+        <div class="qa-prog">${doneCount}/${s.steps.length} passos<div class="qa-bar"><i style="width:${pct}%"></i></div></div>
+      </div>
+      <div class="qa-body">
+        <div class="qa-pre"><b>Pré-requisitos:</b> ${s.pre}</div>
+        <table class="qa-steps"><thead><tr><th>#</th><th>Transação</th><th>Ação</th><th>Esperado / Mov.</th><th style="width:70px">OK?</th></tr></thead><tbody>
+        ${s.steps.map((st,i)=>{
+          const exp = Array.isArray(st[2]) ? st[2][0] : st[2];
+          const isMv = /^\d{3}$/.test(exp);
+          const checked = ex.steps && ex.steps['p'+i] === 'ok';
+          return `<tr>
+            <td class="qa-stepn">${i+1}</td>
+            <td><span class="tcode-row-inline"><code style="font-family:var(--mono);background:var(--brand-light);color:var(--brand-dark);padding:1px 6px;border-radius:4px;font-weight:600;">${st[0]}</code></span></td>
+            <td>${st[1]}</td>
+            <td>${isMv?`<span class="qa-mv">${exp}</span>`:exp}</td>
+            <td style="text-align:center"><input type="checkbox" data-scn="${s.id}" data-step="${i}" ${checked?'checked':''}></td>
+          </tr>`;
+        }).join('')}
+        </tbody></table>
+        <div class="qa-exec">
+          <div class="qa-fld"><label>Status da execução</label>
+            <select data-scnstatus="${s.id}">
+              ${['Pendente','Em teste','Aprovado','Reprovado'].map(o=>`<option ${(ex.status||'Pendente')===o?'selected':''}>${o}</option>`).join('')}
+            </select>
+          </div>
+          <div class="qa-fld"><label>Responsável</label><input data-scnfield="${s.id}" data-field="owner" value="${(ex.owner||'').replace(/"/g,'&quot;')}" placeholder="seu nome"></div>
+          <div class="qa-fld"><label>Data</label><input type="date" data-scnfield="${s.id}" data-field="date" value="${ex.date||''}"></div>
+          <div class="qa-fld grow"><label>Observações</label><input data-scnfield="${s.id}" data-field="notes" value="${(ex.notes||'').replace(/"/g,'&quot;')}" placeholder="evidência, nº do documento, observações..."></div>
+          <div>${statusTag(ex.status)}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    ${renderShell()}
+    ${renderTopTabs()}
+    <div class="ref-wrap">
+      <div class="ref-intro">
+        <h2>Cenários de teste ponta a ponta</h2>
+        <p>Roteiros de processo completos para validar fluxos de MM em ambiente de QA. Marque cada passo executado e registre o status.${!state.storageReady && state.storageChecked ? ' <b>Armazenamento persistente indisponível neste contexto — o progresso vale só para esta sessão.</b>' : ' O progresso fica salvo entre sessões.'}</p>
+      </div>
+      ${itemsHtml}
+    </div>
+    <footer class="hint-note">Cenários adaptados de roteiros reais de teste de processo (Procure-to-Pay, STO, subcontratação, consignação, inventário, cutover e sucateamento).</footer>
+    <div class="save-flash" id="flash">Salvo</div>
+  `;
+
+  wireTopTabs();
+
+  document.querySelectorAll('[data-toggle]').forEach(headEl=>{
+    headEl.addEventListener('click', ()=>{
+      const id = headEl.dataset.toggle;
+      state.openTestScn = state.openTestScn === id ? null : id;
+      render();
+    });
+  });
+  document.querySelectorAll('input[type=checkbox][data-scn]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      const id = cb.dataset.scn, i = cb.dataset.step;
+      ensureScnExec(id);
+      state.testScnExec[id].steps['p'+i] = cb.checked ? 'ok' : '';
+      state.openTestScn = id;
+      saveTestScnExec().then(flash);
+      render();
+    });
+  });
+  document.querySelectorAll('select[data-scnstatus]').forEach(sel=>{
+    sel.addEventListener('change', ()=>{
+      const id = sel.dataset.scnstatus;
+      ensureScnExec(id);
+      state.testScnExec[id].status = sel.value;
+      state.openTestScn = id;
+      saveTestScnExec().then(flash);
+      render();
+    });
+  });
+  document.querySelectorAll('input[data-scnfield]').forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      const id = inp.dataset.scnfield, f = inp.dataset.field;
+      ensureScnExec(id);
+      state.testScnExec[id][f] = inp.value;
+      state.openTestScn = id;
+      saveTestScnExec().then(flash);
+    });
+  });
+}
+
+/* ---------- TIPOS DE MOVIMENTO ---------- */
+function renderMovements(){
+  el.innerHTML = `
+    ${renderShell()}
+    ${renderTopTabs()}
+    <div class="ref-wrap">
+      <div class="ref-intro">
+        <h2>Tipos de movimento</h2>
+        <p>Chaves de três dígitos que definem como o estoque se move e quais documentos contábeis são gerados. Como regra geral, o estorno é o tipo seguinte na sequência (101 → 102).</p>
+      </div>
+      <table class="data-table">
+        <thead><tr><th style="width:80px">Tipo</th><th>Descrição</th><th style="width:100px">Estorno</th></tr></thead>
+        <tbody>
+          ${MOVES.map(m=>`<tr><td class="mv-key">${m[0]}</td><td>${m[1]}</td><td style="color:var(--muted);font-family:var(--mono);">${m[2]}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+    <footer class="hint-note">Referência didática dos tipos de movimento mais usados em MM. Nomenclaturas podem variar levemente entre versões do SAP.</footer>
+  `;
+  wireTopTabs();
+}
+
+/* ---------- MEUS CASOS DE TESTE ---------- */
+function renderMyCases(){
+  const casesHtml = state.myCases.length ? state.myCases.map((c,i)=>`
+    <div class="case-card">
+      <div class="case-top">
+        <h4>${escapeHtml(c.title)}</h4>
+        ${statusTag(c.status)}
+        <button class="case-del" data-del="${i}">excluir</button>
+      </div>
+      <div class="case-meta">${escapeHtml(c.area)} · ${escapeHtml(c.type)}${c.tcodes?' · '+escapeHtml(c.tcodes):''}</div>
+      ${c.input?`<p><b>Entrada:</b> ${escapeHtml(c.input)}</p>`:''}
+      ${c.expected?`<p><b>Esperado:</b> ${escapeHtml(c.expected)}</p>`:''}
+    </div>
+  `).join('') : `<div class="ref-empty">Nenhum caso registrado ainda. Use o formulário acima para adicionar o primeiro.</div>`;
+
+  el.innerHTML = `
+    ${renderShell()}
+    ${renderTopTabs()}
+    <div class="ref-wrap">
+      <div class="ref-intro">
+        <h2>Meus casos de teste</h2>
+        <p>Registre cenários próprios de melhorias e desenvolvimentos (RICEFW): o que validar, dado de entrada, resultado esperado e status.${!state.storageReady && state.storageChecked ? ' <b>Armazenamento persistente indisponível neste contexto — os casos valem só para esta sessão.</b>' : ' Fica salvo entre sessões.'}</p>
+      </div>
+      <div class="builder">
+        <div class="builder-row">
+          <div class="builder-fld grow"><label>Título do caso</label><input id="cTitle" placeholder="Ex.: Validação de exit MB_CF001 no GR"></div>
+          <div class="builder-fld"><label>Área</label><select id="cArea">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+          <div class="builder-fld"><label>Tipo</label><select id="cType"><option>Cenário</option><option>Melhoria</option><option>Desenvolvimento</option><option>Correção</option></select></div>
+        </div>
+        <div class="builder-row">
+          <div class="builder-fld grow"><label>Pré-condição / dado de entrada</label><textarea id="cInput" placeholder="Ex.: PO 4500001234, centro 1000, material RAW-001, qtd 100 UN"></textarea></div>
+          <div class="builder-fld grow"><label>Resultado esperado</label><textarea id="cExpected" placeholder="Ex.: Documento de material 101 gerado"></textarea></div>
+        </div>
+        <div class="builder-row">
+          <div class="builder-fld"><label>Transações</label><input id="cTcodes" placeholder="ME21N, MIGO, MIRO"></div>
+          <div class="builder-fld"><label>Status</label><select id="cStatus"><option>Pendente</option><option>Em teste</option><option>Aprovado</option><option>Reprovado</option></select></div>
+          <div class="builder-fld" style="display:flex;align-items:flex-end;flex:0;"><button class="btn btn-primary" id="cAdd">Adicionar caso</button></div>
+        </div>
+      </div>
+      <div id="caseList">${casesHtml}</div>
+    </div>
+    <footer class="hint-note">Seus casos personalizados ficam guardados separadamente da base de chamados resolvidos.</footer>
+    <div class="save-flash" id="flash">Salvo</div>
+  `;
+
+  wireTopTabs();
+  document.getElementById('cAdd').addEventListener('click', addMyCase);
+  document.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const i = parseInt(btn.dataset.del,10);
+      state.myCases.splice(i,1);
+      saveMyCases().then(flash);
+      render();
+    });
+  });
+}
+
+function addMyCase(){
+  const titleInput = document.getElementById('cTitle');
+  const t = titleInput.value.trim();
+  if(!t){ titleInput.focus(); return; }
+  state.myCases.unshift({
+    title: t,
+    area: document.getElementById('cArea').value,
+    type: document.getElementById('cType').value,
+    input: document.getElementById('cInput').value.trim(),
+    expected: document.getElementById('cExpected').value.trim(),
+    tcodes: document.getElementById('cTcodes').value.trim(),
+    status: document.getElementById('cStatus').value,
+  });
+  saveMyCases().then(flash);
+  render();
+}
+
+function renderReference(){
+  const total = TCODES.reduce((n,g)=>n+g.itens.length,0);
+  const search = state.refSearch.trim().toLowerCase();
+  const cat = state.refCat;
+
+  const groupsFiltered = TCODES
+    .filter(g => cat === 'Todas' || g.grupo === cat)
+    .map(g => ({
+      grupo: g.grupo,
+      itens: g.itens.filter(it =>
+        !search || it.code.toLowerCase().includes(search) || it.desc.toLowerCase().includes(search)
+      )
+    }))
+    .filter(g => g.itens.length > 0);
+
+  const shownCount = groupsFiltered.reduce((n,g)=>n+g.itens.length,0);
+
+  const pillsHtml = ['Todas', ...TCODES.map(g=>g.grupo)].map(c=>`
+    <button class="ref-pill ${c===cat?'active':''}" data-cat="${c}">${c}</button>
+  `).join('');
+
+  const groupsHtml = groupsFiltered.length ? groupsFiltered.map(g => `
+    <div class="ref-group">
+      <h3>${g.grupo}</h3>
+      <div class="ref-grid">
+        ${g.itens.map(it => `
+          <div class="ref-item"><code>${it.code}</code><span>${it.desc}</span></div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('') : `<div class="ref-empty">Nenhuma transação encontrada para essa busca.</div>`;
+
+  el.innerHTML = `
+    ${renderShell()}
+    ${renderTopTabs()}
+    <div class="ref-wrap">
+      <div class="ref-intro">
+        <h2>Transações que um consultor MM precisa conhecer</h2>
+        <p>Lista de referência organizada por área do processo — ${total} transações ao todo. Use a busca ou os filtros para localizar rapidamente.</p>
+      </div>
+      <div class="ref-search">
+        <input id="refSearchInput" type="text" placeholder="Buscar por código ou descrição, ex: fatura, ME21N..." value="${state.refSearch.replace(/"/g,'&quot;')}">
+      </div>
+      <div class="ref-cat-pills">${pillsHtml}</div>
+      <div class="ref-count">${shownCount} de ${total} transações exibidas</div>
+      <div class="ref-groups">${groupsHtml}</div>
+    </div>
+    <footer class="hint-note">Lista de referência didática com os códigos de transação mais usados por um consultor MM Júnior. Nomenclaturas podem variar levemente entre versões do SAP.</footer>
+  `;
+
+  wireTopTabs();
+
+  const searchInput = document.getElementById('refSearchInput');
+  if(searchInput){
+    searchInput.addEventListener('input', e=>{
+      state.refSearch = e.target.value;
+      render();
+      const fresh = document.getElementById('refSearchInput');
+      if(fresh){ fresh.focus(); fresh.selectionStart = fresh.selectionEnd = fresh.value.length; }
+    });
+  }
+  document.querySelectorAll('.ref-pill').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      state.refCat = btn.dataset.cat;
+      render();
+    });
+  });
+}
+
+(async function(){
+  await loadPersisted();
+  render();
+})();
+</script>
+</body>
+</html>
